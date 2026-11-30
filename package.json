@@ -1,0 +1,16 @@
+{
+  "name": "geojson-map-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Visualizador e editor de GeoJSON sobre OpenStreetMap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=10"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
