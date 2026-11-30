@@ -468,6 +468,27 @@ h1 {
   font-family: "DM Sans", sans-serif;
 }
 
+.leaflet-bar a.leaflet-control-zoom-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaflet-control-zoom-center svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.leaflet-control-zoom-center.is-disabled {
+  cursor: default;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .leaflet-container.move-mode .leaflet-interactive {
   cursor: move;
 }

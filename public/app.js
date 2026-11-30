@@ -2,6 +2,7 @@
 
 const WGS84 = "EPSG:4326";
 const map = L.map("map", { zoomControl: false }).setView([-15, 20], 3);
+let centerPolygonButton = null;
 const featureLayer = L.geoJSON(null, {
   style: {
     color: "#237b55",
@@ -24,7 +25,30 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
-L.control.zoom({ position: "bottomright" }).addTo(map);
+const ZoomAndCenterControl = L.Control.Zoom.extend({
+  onAdd(targetMap) {
+    const container = L.Control.Zoom.prototype.onAdd.call(this, targetMap);
+    centerPolygonButton = L.DomUtil.create(
+      "a",
+      "leaflet-control-zoom-center is-disabled",
+      container
+    );
+    centerPolygonButton.href = "#";
+    centerPolygonButton.title = "Centralizar polígono";
+    centerPolygonButton.setAttribute("role", "button");
+    centerPolygonButton.setAttribute("aria-label", "Centralizar polígono");
+    centerPolygonButton.setAttribute("aria-disabled", "true");
+    centerPolygonButton.tabIndex = -1;
+    centerPolygonButton.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>';
+
+    L.DomEvent.disableClickPropagation(centerPolygonButton);
+    L.DomEvent.on(centerPolygonButton, "click", L.DomEvent.preventDefault);
+    L.DomEvent.on(centerPolygonButton, "click", centerPolygons);
+    return container;
+  }
+});
+new ZoomAndCenterControl({ position: "bottomright" }).addTo(map);
 
 const fileInput = document.getElementById("file-input");
 const fileName = document.getElementById("file-name");
@@ -173,6 +197,37 @@ function toLeafletLatLngs(coordinates) {
 function isPolygonGeometry(geometry) {
   return geometry &&
     (geometry.type === "Polygon" || geometry.type === "MultiPolygon");
+}
+
+function updateCenterPolygonButton() {
+  if (!centerPolygonButton) return;
+  const hasPolygon = sourceData && sourceData.features.some((feature) =>
+    isPolygonGeometry(feature.geometry));
+  centerPolygonButton.setAttribute("aria-disabled", String(!hasPolygon));
+  centerPolygonButton.tabIndex = hasPolygon ? 0 : -1;
+  centerPolygonButton.classList.toggle("is-disabled", !hasPolygon);
+}
+
+function centerPolygons() {
+  if (!sourceData) return;
+
+  const bounds = L.latLngBounds([]);
+  featureLayer.eachLayer((layer) => {
+    const displayFeature = layer.feature;
+    const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+    if (typeof featureIndex !== "number" ||
+        !isPolygonGeometry(sourceData.features[featureIndex].geometry) ||
+        typeof layer.getBounds !== "function") {
+      return;
+    }
+
+    const polygonBounds = layer.getBounds();
+    if (polygonBounds.isValid()) bounds.extend(polygonBounds);
+  });
+
+  if (!bounds.isValid()) return;
+  map.fitBounds(bounds.pad(0.18), { maxZoom: 17 });
+  setStatus("Polígono centralizado no mapa.");
 }
 
 function updateRenderedPolygon(featureIndex) {
@@ -443,6 +498,7 @@ async function loadFile(file) {
     updateModeControls();
     renderFeatureList();
     renderFeatures(true);
+    updateCenterPolygonButton();
     setStatus("Arquivo carregado. Escolha um modo para editar as feições.");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Não foi possível abrir o arquivo.", true);
