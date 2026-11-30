@@ -238,6 +238,79 @@ h1 {
   line-height: 1;
 }
 
+.draw-button {
+  margin-top: 8px;
+}
+
+.danger-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  color: #a53e3e;
+  font-size: 11px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #efdada;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.danger-button:not(:disabled):hover {
+  background: #fff5f5;
+  border-color: #e4baba;
+}
+
+.danger-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.control-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.drawing-actions[hidden],
+.draw-button[hidden],
+.control-hint[hidden] {
+  display: none;
+}
+
+.drawing-actions {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f7f9f7;
+  border-radius: 9px;
+}
+
+.drawing-actions .control-hint {
+  margin: 0 0 9px;
+}
+
+.drawing-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.drawing-buttons .upload-button,
+.drawing-buttons .secondary-button {
+  min-height: 38px;
+  margin: 0;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+.drawing-buttons .upload-button {
+  border: 0;
+}
+
 .secondary-button:not(:disabled):hover {
   border-color: #9db9a8;
 }
@@ -491,6 +564,11 @@ h1 {
 
 .leaflet-container.move-mode .leaflet-interactive {
   cursor: move;
+}
+
+.leaflet-container.draw-mode,
+.leaflet-container.draw-mode .leaflet-interactive {
+  cursor: crosshair;
 }
 
 .vertex-marker {

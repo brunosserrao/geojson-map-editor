@@ -60,6 +60,12 @@ const editToggle = document.getElementById("edit-toggle");
 const editLabel = document.getElementById("edit-label");
 const moveToggle = document.getElementById("move-toggle");
 const moveLabel = document.getElementById("move-label");
+const selectionHint = document.getElementById("selection-hint");
+const deletePolygonButton = document.getElementById("delete-polygon-button");
+const drawPolygonButton = document.getElementById("draw-polygon-button");
+const drawingActions = document.getElementById("drawing-actions");
+const finishDrawingButton = document.getElementById("finish-drawing-button");
+const cancelDrawingButton = document.getElementById("cancel-drawing-button");
 const exportButton = document.getElementById("export-button");
 const mapHint = document.getElementById("map-hint");
 
@@ -68,6 +74,10 @@ let sourceCrs = null;
 let sourceCrsName = null;
 let editing = false;
 let moving = false;
+let selectedFeatureIndex = null;
+let drawing = false;
+let drawingCoordinates = [];
+let drawingPreview = null;
 
 function setStatus(message, isError = false) {
   statusMessage.textContent = message;
@@ -199,13 +209,39 @@ function isPolygonGeometry(geometry) {
     (geometry.type === "Polygon" || geometry.type === "MultiPolygon");
 }
 
+function hasPolygonFeature() {
+  return sourceData && sourceData.features.some((feature) =>
+    isPolygonGeometry(feature.geometry));
+}
+
+function updateGeometryControls() {
+  const hasPolygon = hasPolygonFeature();
+  editToggle.disabled = !sourceData || drawing;
+  moveToggle.disabled = !hasPolygon || drawing;
+  deletePolygonButton.disabled = !editing || selectedFeatureIndex === null;
+  selectionHint.hidden = !editing || !hasPolygon ||
+    selectedFeatureIndex !== null;
+  drawPolygonButton.hidden = !sourceData || hasPolygon || drawing;
+  drawPolygonButton.disabled = !sourceData || hasPolygon || drawing;
+  drawingActions.hidden = !drawing;
+  finishDrawingButton.disabled = drawingCoordinates.length < 3;
+  updateCenterPolygonButton();
+}
+
 function updateCenterPolygonButton() {
   if (!centerPolygonButton) return;
-  const hasPolygon = sourceData && sourceData.features.some((feature) =>
-    isPolygonGeometry(feature.geometry));
+  const hasPolygon = hasPolygonFeature();
   centerPolygonButton.setAttribute("aria-disabled", String(!hasPolygon));
   centerPolygonButton.tabIndex = hasPolygon ? 0 : -1;
   centerPolygonButton.classList.toggle("is-disabled", !hasPolygon);
+}
+
+function selectPolygon(featureIndex) {
+  if (!editing) return;
+  selectedFeatureIndex = featureIndex;
+  renderFeatures(false);
+  updateGeometryControls();
+  setStatus("Polígono selecionado. Use o botão abaixo para excluí-lo.");
 }
 
 function centerPolygons() {
@@ -242,6 +278,140 @@ function updateRenderedPolygon(featureIndex) {
       layer.setLatLngs(toLeafletLatLngs(geometry.coordinates));
     }
   });
+}
+
+function updateDrawingPreview() {
+  drawingPreview.clearLayers();
+  const latlngs = drawingCoordinates.map((position) =>
+    [position[1], position[0]]);
+
+  if (latlngs.length >= 3) {
+    L.polygon(latlngs, {
+      color: "#237b55",
+      weight: 2,
+      fillColor: "#4aa778",
+      fillOpacity: 0.2,
+      interactive: false
+    }).addTo(drawingPreview);
+  } else if (latlngs.length >= 2) {
+    L.polyline(latlngs, {
+      color: "#237b55",
+      weight: 2,
+      dashArray: "5 5",
+      interactive: false
+    }).addTo(drawingPreview);
+  }
+
+  latlngs.forEach((latlng) => {
+    L.circleMarker(latlng, {
+      radius: 4,
+      color: "#237b55",
+      weight: 2,
+      fillColor: "#fff",
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(drawingPreview);
+  });
+}
+
+function addDrawingVertex(event) {
+  if (!drawing) return;
+  const previous = drawingCoordinates[drawingCoordinates.length - 1];
+  if (previous && map.distance(
+      [previous[1], previous[0]],
+      event.latlng
+  ) < 0.1) {
+    return;
+  }
+
+  drawingCoordinates.push([event.latlng.lng, event.latlng.lat]);
+  updateDrawingPreview();
+  updateGeometryControls();
+}
+
+function stopDrawingMode() {
+  if (!drawing) return;
+  drawing = false;
+  map.off("click", addDrawingVertex);
+  map.doubleClickZoom.enable();
+  map.getContainer().classList.remove("draw-mode");
+  if (drawingPreview) {
+    map.removeLayer(drawingPreview);
+    drawingPreview = null;
+  }
+  drawingCoordinates = [];
+}
+
+function startDrawingMode() {
+  if (!sourceData || hasPolygonFeature()) return;
+  selectedFeatureIndex = null;
+  editing = false;
+  moving = false;
+  drawing = true;
+  drawingCoordinates = [];
+  drawingPreview = L.layerGroup().addTo(map);
+  map.doubleClickZoom.disable();
+  map.getContainer().classList.add("draw-mode");
+  map.on("click", addDrawingVertex);
+  updateModeControls();
+  renderFeatures(false);
+  updateGeometryControls();
+  setStatus("Desenho iniciado. Clique no mapa para adicionar os vértices.");
+}
+
+function finishDrawing() {
+  if (!drawing) return;
+  if (drawingCoordinates.length < 3) {
+    setStatus("Adicione pelo menos três pontos antes de concluir.", true);
+    return;
+  }
+
+  const ring = drawingCoordinates.map((position) =>
+    transformPosition(position, WGS84, sourceCrs).slice(0, 2));
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  if (first[0] !== last[0] || first[1] !== last[1]) {
+    ring.push(first.slice());
+  }
+
+  sourceData.features.push({
+    type: "Feature",
+    properties: { name: "Polígono novo" },
+    geometry: {
+      type: "MultiPolygon",
+      coordinates: [[ring]]
+    }
+  });
+
+  stopDrawingMode();
+  renderFeatureList();
+  renderFeatures(false);
+  updateModeControls();
+  updateGeometryControls();
+  centerPolygons();
+  setStatus("Novo polígono criado. Exporte o GeoJSON para salvar.");
+}
+
+function cancelDrawing() {
+  if (!drawing) return;
+  stopDrawingMode();
+  renderFeatures(false);
+  updateModeControls();
+  updateGeometryControls();
+  setStatus("Desenho cancelado.");
+}
+
+function deleteSelectedPolygon() {
+  if (!editing || selectedFeatureIndex === null) return;
+  const deletedFeature = sourceData.features[selectedFeatureIndex];
+  if (!deletedFeature || !isPolygonGeometry(deletedFeature.geometry)) return;
+
+  sourceData.features.splice(selectedFeatureIndex, 1);
+  selectedFeatureIndex = null;
+  renderFeatureList();
+  renderFeatures(false);
+  updateGeometryControls();
+  setStatus("Polígono excluído. Exporte o GeoJSON para salvar a alteração.");
 }
 
 function startPolygonDrag(event, layer, featureIndex) {
@@ -422,6 +592,40 @@ function renderFeatures(fitBounds) {
   const displayData = toDisplayData(sourceData);
   featureLayer.addData(displayData);
 
+  featureLayer.eachLayer((layer) => {
+    const displayFeature = layer.feature;
+    const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+    if (typeof featureIndex !== "number" ||
+        !isPolygonGeometry(sourceData.features[featureIndex].geometry)) {
+      return;
+    }
+
+    if (typeof layer.setStyle === "function") {
+      layer.setStyle(featureIndex === selectedFeatureIndex
+        ? {
+          color: "#b45309",
+          weight: 3,
+          fillColor: "#f59e0b",
+          fillOpacity: 0.38
+        }
+        : {
+          color: "#237b55",
+          weight: 2,
+          fillColor: "#4aa778",
+          fillOpacity: 0.24
+        });
+    }
+
+    if (editing) {
+      layer.on("click", (event) => {
+        if (event.originalEvent) {
+          L.DomEvent.stopPropagation(event.originalEvent);
+        }
+        selectPolygon(featureIndex);
+      });
+    }
+  });
+
   if (moving) {
     featureLayer.eachLayer((layer) => {
       const displayFeature = layer.feature;
@@ -456,8 +660,11 @@ function updateModeControls() {
     ? "Desativar movimento do polígono"
     : "Ativar movimento do polígono";
   map.getContainer().classList.toggle("move-mode", moving);
+  map.getContainer().classList.toggle("draw-mode", drawing);
 
-  if (moving) {
+  if (drawing) {
+    mapHint.textContent = "Clique no mapa para desenhar o novo polígono.";
+  } else if (moving) {
     mapHint.textContent = "Arraste o polígono para movê-lo sem alterar sua forma.";
   } else if (editing) {
     mapHint.textContent = "Arraste os vértices para reposicionar as geometrias.";
@@ -484,21 +691,20 @@ async function loadFile(file) {
     const crsName = getCrsName(parsed);
     const projection = getProjection(crsName);
 
+    stopDrawingMode();
     sourceData = parsed;
     sourceCrs = projection.code;
     sourceCrsName = crsName;
     editing = false;
     moving = false;
+    selectedFeatureIndex = null;
     fileName.textContent = file.name;
     crsLabel.textContent = projection.label;
-    editToggle.disabled = false;
-    moveToggle.disabled = !parsed.features.some((feature) =>
-      isPolygonGeometry(feature.geometry));
     exportButton.disabled = false;
     updateModeControls();
     renderFeatureList();
     renderFeatures(true);
-    updateCenterPolygonButton();
+    updateGeometryControls();
     setStatus("Arquivo carregado. Escolha um modo para editar as feições.");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Não foi possível abrir o arquivo.", true);
@@ -536,23 +742,31 @@ fileInput.addEventListener("change", (event) => {
 editToggle.addEventListener("click", () => {
   if (!sourceData) return;
   editing = !editing;
-  if (editing) moving = false;
+  moving = false;
+  selectedFeatureIndex = null;
   updateModeControls();
   renderFeatures(false);
+  updateGeometryControls();
   setStatus(editing
-    ? "Edição ativada. Arraste os pontos brancos para ajustar os vértices."
+    ? "Edição ativada. Selecione um polígono ou arraste seus vértices."
     : "Edição desativada.");
 });
 
 moveToggle.addEventListener("click", () => {
   if (!sourceData) return;
   moving = !moving;
-  if (moving) editing = false;
+  editing = false;
+  selectedFeatureIndex = null;
   updateModeControls();
   renderFeatures(false);
+  updateGeometryControls();
   setStatus(moving
     ? "Movimento ativado. Arraste o polígono para ajustar sua posição."
     : "Movimento do polígono desativado.");
 });
 
+deletePolygonButton.addEventListener("click", deleteSelectedPolygon);
+drawPolygonButton.addEventListener("click", startDrawingMode);
+finishDrawingButton.addEventListener("click", finishDrawing);
+cancelDrawingButton.addEventListener("click", cancelDrawing);
 exportButton.addEventListener("click", exportGeoJson);

@@ -16,7 +16,9 @@ Abra <http://localhost:3000>. É necessário ter conexão com a internet para ca
 1. Selecione um arquivo GeoJSON do tipo `FeatureCollection`.
 2. Para mudar o polígono de lugar sem deformá-lo, ative **movimento do polígono** e arraste sua área no mapa.
 3. Para ajustar sua forma, ative **edição** e arraste os pontos brancos dos vértices; o polígono acompanha o movimento em tempo real.
-4. Exporte o arquivo para baixar uma cópia com as coordenadas atualizadas.
+4. Com a edição ativa, clique em um polígono para selecioná-lo e use **Excluir polígono selecionado** para removê-lo.
+5. Se o arquivo não tiver polígonos, escolha **Desenhar polígono**, clique em pelo menos três pontos no mapa e conclua o desenho. A nova geometria será salva como `MultiPolygon`.
+6. Exporte o arquivo para baixar uma cópia com as coordenadas atualizadas.
 
 Use o botão de mira junto aos controles de zoom para reenquadrar os polígonos no mapa.
 

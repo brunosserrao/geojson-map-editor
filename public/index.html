@@ -61,6 +61,27 @@
             <span class="move-indicator" aria-hidden="true">↔</span>
             <span id="move-label">Ativar movimento do polígono</span>
           </button>
+          <p id="selection-hint" class="control-hint" hidden>
+            Clique em um polígono no mapa para selecioná-lo e excluí-lo.
+          </p>
+          <button id="delete-polygon-button" class="danger-button" type="button" disabled>
+            Excluir polígono selecionado
+          </button>
+          <button id="draw-polygon-button" class="secondary-button draw-button" type="button" hidden disabled>
+            <span class="move-indicator" aria-hidden="true">＋</span>
+            <span>Desenhar polígono</span>
+          </button>
+          <div id="drawing-actions" class="drawing-actions" hidden>
+            <p class="control-hint">Clique no mapa para adicionar pelo menos três pontos.</p>
+            <div class="drawing-buttons">
+              <button id="finish-drawing-button" class="upload-button" type="button" disabled>
+                Concluir desenho
+              </button>
+              <button id="cancel-drawing-button" class="secondary-button" type="button">
+                Cancelar
+              </button>
+            </div>
+          </div>
           <div class="crs-row">
             <span class="crs-icon" aria-hidden="true">◎</span>
             <div>
