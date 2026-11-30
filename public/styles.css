@@ -216,114 +216,11 @@ h1 {
   white-space: nowrap;
 }
 
-.secondary-button {
-  justify-content: flex-start;
-  gap: 9px;
-  padding: 0 12px;
-  color: #526058;
-  font-size: 11px;
-  font-weight: 600;
-  background: #fff;
-  border: 1px solid #e4e9e5;
-}
-
-.move-button {
-  margin-top: 8px;
-}
-
 .move-indicator {
   color: var(--green);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
-}
-
-.draw-button {
-  margin-top: 8px;
-}
-
-.danger-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 40px;
-  margin-top: 8px;
-  color: #a53e3e;
-  font-size: 11px;
-  font-weight: 600;
-  background: #fff;
-  border: 1px solid #efdada;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
-}
-
-.danger-button:not(:disabled):hover {
-  background: #fff5f5;
-  border-color: #e4baba;
-}
-
-.danger-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.control-hint {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.drawing-actions[hidden],
-.draw-button[hidden],
-.control-hint[hidden] {
-  display: none;
-}
-
-.drawing-actions {
-  margin-top: 10px;
-  padding: 10px;
-  background: #f7f9f7;
-  border-radius: 9px;
-}
-
-.drawing-actions .control-hint {
-  margin: 0 0 9px;
-}
-
-.drawing-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
-.drawing-buttons .upload-button,
-.drawing-buttons .secondary-button {
-  min-height: 38px;
-  margin: 0;
-  padding: 0 8px;
-  font-size: 10px;
-}
-
-.drawing-buttons .upload-button {
-  border: 0;
-}
-
-.secondary-button:not(:disabled):hover {
-  border-color: #9db9a8;
-}
-
-.secondary-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.secondary-button.is-active {
-  color: var(--green-dark);
-  background: #f0f7f3;
-  border-color: #b6d4c2;
 }
 
 .edit-indicator {
@@ -338,7 +235,7 @@ h1 {
   box-shadow: 0 0 0 3px #dcefe4;
 }
 
-.move-button.is-active .move-indicator {
+.map-action-button.is-active .move-indicator {
   color: var(--green-dark);
 }
 
@@ -560,6 +457,147 @@ h1 {
   cursor: default;
   opacity: 0.4;
   pointer-events: none;
+}
+
+.leaflet-control-polygon-actions {
+  position: relative;
+}
+
+.polygon-actions-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  place-items: center;
+  color: #34443a;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-radius: 5px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 25%);
+  cursor: pointer;
+}
+
+.polygon-actions-toggle:hover,
+.polygon-actions-toggle[aria-expanded="true"] {
+  color: var(--green-dark);
+  background: #f0f7f3;
+}
+
+.polygon-actions-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.polygon-actions-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.polygon-actions-menu {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  width: 250px;
+  padding: 13px;
+  background: rgb(255 255 255 / 97%);
+  border: 1px solid #e1e8e3;
+  border-radius: 11px;
+  box-shadow: 0 8px 26px rgb(35 54 43 / 18%);
+}
+
+.polygon-actions-menu[hidden],
+.map-action-button[hidden],
+.map-action-hint[hidden],
+.map-drawing-actions[hidden] {
+  display: none;
+}
+
+.polygon-actions-menu h2 {
+  margin: 0 0 10px;
+  color: #28382f;
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.map-action-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0 9px;
+  color: #526058;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e4e9e5;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.map-action-button:hover:not(:disabled) {
+  background: #f6f9f7;
+  border-color: #b6cabb;
+}
+
+.map-action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.map-action-button.is-active {
+  color: var(--green-dark);
+  background: #f0f7f3;
+  border-color: #b6d4c2;
+}
+
+.map-action-button.is-danger {
+  color: #a53e3e;
+  border-color: #efdada;
+}
+
+.map-action-button.is-danger:hover:not(:disabled) {
+  background: #fff5f5;
+  border-color: #e4baba;
+}
+
+.map-action-button.is-primary {
+  justify-content: center;
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.map-action-button.is-primary:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.map-action-button .edit-indicator {
+  flex: 0 0 8px;
+}
+
+.map-action-hint {
+  margin: 8px 2px 3px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.map-drawing-actions {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.map-drawing-actions .map-action-hint {
+  margin-top: 0;
 }
 
 .leaflet-container.move-mode .leaflet-interactive {

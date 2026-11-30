@@ -49,6 +49,57 @@ const ZoomAndCenterControl = L.Control.Zoom.extend({
   }
 });
 new ZoomAndCenterControl({ position: "bottomright" }).addTo(map);
+const PolygonActionsControl = L.Control.extend({
+  onAdd() {
+    const container = L.DomUtil.create(
+      "div",
+      "leaflet-control-polygon-actions"
+    );
+    container.innerHTML = `
+      <button id="polygon-actions-toggle" class="polygon-actions-toggle" type="button"
+        aria-expanded="false" aria-controls="polygon-actions-menu" aria-label="Abrir ações do polígono"
+        title="Ações do polígono">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div id="polygon-actions-menu" class="polygon-actions-menu" hidden>
+        <h2>Ações do polígono</h2>
+        <button id="edit-toggle" class="map-action-button" type="button" disabled>
+          <span class="edit-indicator" aria-hidden="true"></span>
+          <span id="edit-label">Ativar edição</span>
+        </button>
+        <button id="move-toggle" class="map-action-button" type="button" disabled>
+          <span class="move-indicator" aria-hidden="true">↔</span>
+          <span id="move-label">Ativar movimento do polígono</span>
+        </button>
+        <p id="selection-hint" class="map-action-hint" hidden>
+          Clique em um polígono para selecioná-lo e excluí-lo.
+        </p>
+        <button id="delete-polygon-button" class="map-action-button is-danger" type="button" disabled>
+          <span aria-hidden="true">×</span>
+          <span>Excluir polígono selecionado</span>
+        </button>
+        <button id="draw-polygon-button" class="map-action-button" type="button" hidden disabled>
+          <span class="move-indicator" aria-hidden="true">＋</span>
+          <span>Desenhar polígono</span>
+        </button>
+        <div id="drawing-actions" class="map-drawing-actions" hidden>
+          <p class="map-action-hint">Clique no mapa para adicionar pelo menos três pontos.</p>
+          <button id="finish-drawing-button" class="map-action-button is-primary" type="button" disabled>
+            Concluir desenho
+          </button>
+          <button id="cancel-drawing-button" class="map-action-button" type="button">
+            Cancelar desenho
+          </button>
+        </div>
+      </div>
+    `;
+
+    L.DomEvent.disableClickPropagation(container);
+    L.DomEvent.disableScrollPropagation(container);
+    return container;
+  }
+});
+new PolygonActionsControl({ position: "topright" }).addTo(map);
 
 const fileInput = document.getElementById("file-input");
 const fileName = document.getElementById("file-name");
@@ -56,6 +107,8 @@ const crsLabel = document.getElementById("crs-label");
 const featureCount = document.getElementById("feature-count");
 const featureList = document.getElementById("feature-list");
 const statusMessage = document.getElementById("status-message");
+const polygonActionsToggle = document.getElementById("polygon-actions-toggle");
+const polygonActionsMenu = document.getElementById("polygon-actions-menu");
 const editToggle = document.getElementById("edit-toggle");
 const editLabel = document.getElementById("edit-label");
 const moveToggle = document.getElementById("move-toggle");
@@ -74,6 +127,7 @@ let sourceCrs = null;
 let sourceCrsName = null;
 let editing = false;
 let moving = false;
+let actionsMenuOpen = false;
 let selectedFeatureIndex = null;
 let drawing = false;
 let drawingCoordinates = [];
@@ -216,6 +270,7 @@ function hasPolygonFeature() {
 
 function updateGeometryControls() {
   const hasPolygon = hasPolygonFeature();
+  polygonActionsToggle.disabled = !sourceData;
   editToggle.disabled = !sourceData || drawing;
   moveToggle.disabled = !hasPolygon || drawing;
   deletePolygonButton.disabled = !editing || selectedFeatureIndex === null;
@@ -226,6 +281,16 @@ function updateGeometryControls() {
   drawingActions.hidden = !drawing;
   finishDrawingButton.disabled = drawingCoordinates.length < 3;
   updateCenterPolygonButton();
+}
+
+function setActionsMenuOpen(open) {
+  actionsMenuOpen = open;
+  polygonActionsMenu.hidden = !open;
+  polygonActionsToggle.setAttribute("aria-expanded", String(open));
+  polygonActionsToggle.setAttribute(
+    "aria-label",
+    open ? "Fechar ações do polígono" : "Abrir ações do polígono"
+  );
 }
 
 function updateCenterPolygonButton() {
@@ -241,7 +306,7 @@ function selectPolygon(featureIndex) {
   selectedFeatureIndex = featureIndex;
   renderFeatures(false);
   updateGeometryControls();
-  setStatus("Polígono selecionado. Use o botão abaixo para excluí-lo.");
+  setStatus("Polígono selecionado. Use o menu de ações para excluí-lo.");
 }
 
 function centerPolygons() {
@@ -698,6 +763,7 @@ async function loadFile(file) {
     editing = false;
     moving = false;
     selectedFeatureIndex = null;
+    setActionsMenuOpen(true);
     fileName.textContent = file.name;
     crsLabel.textContent = projection.label;
     exportButton.disabled = false;
@@ -737,6 +803,10 @@ function exportGeoJson() {
 fileInput.addEventListener("change", (event) => {
   const [file] = event.target.files;
   if (file) loadFile(file);
+});
+
+polygonActionsToggle.addEventListener("click", () => {
+  setActionsMenuOpen(!actionsMenuOpen);
 });
 
 editToggle.addEventListener("click", () => {
