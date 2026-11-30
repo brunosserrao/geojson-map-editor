@@ -14,7 +14,8 @@ Abra <http://localhost:3000>. É necessário ter conexão com a internet para ca
 ## Usar
 
 1. Selecione um arquivo GeoJSON do tipo `FeatureCollection`.
-2. Ative a edição e arraste os pontos brancos para mover os vértices.
-3. Exporte o arquivo para baixar uma cópia com as coordenadas atualizadas.
+2. Para mudar o polígono de lugar sem deformá-lo, ative **movimento do polígono** e arraste sua área no mapa.
+3. Para ajustar sua forma, ative **edição** e arraste os pontos brancos dos vértices.
+4. Exporte o arquivo para baixar uma cópia com as coordenadas atualizadas.
 
 O mapa é exibido em WGS 84 (EPSG:4326). Arquivos com EPSG:4326, EPSG:3857 e UTM WGS 84 (EPSG:326xx/327xx), incluindo EPSG:32733, são convertidos para o mapa e exportados novamente no CRS original. Se o arquivo não declarar CRS, é considerado EPSG:4326.

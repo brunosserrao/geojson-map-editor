@@ -34,6 +34,8 @@ const featureList = document.getElementById("feature-list");
 const statusMessage = document.getElementById("status-message");
 const editToggle = document.getElementById("edit-toggle");
 const editLabel = document.getElementById("edit-label");
+const moveToggle = document.getElementById("move-toggle");
+const moveLabel = document.getElementById("move-label");
 const exportButton = document.getElementById("export-button");
 const mapHint = document.getElementById("map-hint");
 
@@ -41,6 +43,7 @@ let sourceData = null;
 let sourceCrs = null;
 let sourceCrsName = null;
 let editing = false;
+let moving = false;
 
 function setStatus(message, isError = false) {
   statusMessage.textContent = message;
@@ -131,11 +134,96 @@ function transformGeometry(geometry, fromCrs, toCrs) {
 function toDisplayData(data) {
   return {
     ...data,
-    features: data.features.map((feature) => ({
+    features: data.features.map((feature, index) => ({
       ...feature,
+      _sourceFeatureIndex: index,
       geometry: transformGeometry(feature.geometry, sourceCrs, WGS84)
     }))
   };
+}
+
+function translateCoordinates(coordinates, deltaX, deltaY) {
+  if (coordinates.length >= 2 && typeof coordinates[0] === "number") {
+    return [
+      coordinates[0] + deltaX,
+      coordinates[1] + deltaY,
+      ...coordinates.slice(2)
+    ];
+  }
+  return coordinates.map((child) =>
+    translateCoordinates(child, deltaX, deltaY));
+}
+
+function translateGeometry(geometry, deltaX, deltaY) {
+  return {
+    ...geometry,
+    coordinates: translateCoordinates(geometry.coordinates, deltaX, deltaY)
+  };
+}
+
+function toLeafletLatLngs(coordinates) {
+  if (coordinates.length >= 2 && typeof coordinates[0] === "number") {
+    const [longitude, latitude] =
+      transformPosition(coordinates, sourceCrs, WGS84);
+    return [latitude, longitude];
+  }
+  return coordinates.map(toLeafletLatLngs);
+}
+
+function isPolygonGeometry(geometry) {
+  return geometry &&
+    (geometry.type === "Polygon" || geometry.type === "MultiPolygon");
+}
+
+function startPolygonDrag(event, layer, featureIndex) {
+  if (!moving || editing || (event.originalEvent.button !== undefined &&
+      event.originalEvent.button !== 0)) {
+    return;
+  }
+
+  L.DomEvent.stopPropagation(event.originalEvent);
+  event.originalEvent.preventDefault();
+
+  const sourceFeature = sourceData.features[featureIndex];
+  const originalGeometry = JSON.parse(JSON.stringify(sourceFeature.geometry));
+  const start = transformPosition(
+    [event.latlng.lng, event.latlng.lat],
+    WGS84,
+    sourceCrs
+  );
+  const mapWasDragging = map.dragging.enabled();
+  let draggedGeometry = originalGeometry;
+
+  map.dragging.disable();
+
+  function onMouseMove(mouseEvent) {
+    const pointer = map.mouseEventToLatLng(mouseEvent);
+    const current = transformPosition(
+      [pointer.lng, pointer.lat],
+      WGS84,
+      sourceCrs
+    );
+    draggedGeometry = translateGeometry(
+      originalGeometry,
+      current[0] - start[0],
+      current[1] - start[1]
+    );
+    layer.setLatLngs(toLeafletLatLngs(draggedGeometry.coordinates));
+  }
+
+  function finishDrag() {
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("mouseup", finishDrag);
+    window.removeEventListener("blur", finishDrag);
+    if (mapWasDragging) map.dragging.enable();
+    sourceFeature.geometry = draggedGeometry;
+    renderFeatures(false);
+    setStatus("Polígono movido. Exporte o arquivo para salvar a nova posição.");
+  }
+
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("mouseup", finishDrag);
+  window.addEventListener("blur", finishDrag, { once: true });
 }
 
 function addPositionHandles(positions, isRing) {
@@ -256,6 +344,19 @@ function renderFeatures(fitBounds) {
   const displayData = toDisplayData(sourceData);
   featureLayer.addData(displayData);
 
+  if (moving) {
+    featureLayer.eachLayer((layer) => {
+      const displayFeature = layer.feature;
+      const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+      if (typeof featureIndex !== "number" ||
+          !isPolygonGeometry(sourceData.features[featureIndex].geometry)) {
+        return;
+      }
+      layer.on("mousedown", (event) =>
+        startPolygonDrag(event, layer, featureIndex));
+    });
+  }
+
   if (editing) {
     sourceData.features.forEach((feature) => visitGeometryPositions(feature.geometry));
   }
@@ -265,6 +366,24 @@ function renderFeatures(fitBounds) {
     if (bounds.isValid()) {
       map.fitBounds(bounds.pad(0.18), { maxZoom: 17 });
     }
+  }
+}
+
+function updateModeControls() {
+  editToggle.classList.toggle("is-active", editing);
+  moveToggle.classList.toggle("is-active", moving);
+  editLabel.textContent = editing ? "Desativar edição" : "Ativar edição";
+  moveLabel.textContent = moving
+    ? "Desativar movimento do polígono"
+    : "Ativar movimento do polígono";
+  map.getContainer().classList.toggle("move-mode", moving);
+
+  if (moving) {
+    mapHint.textContent = "Arraste o polígono para movê-lo sem alterar sua forma.";
+  } else if (editing) {
+    mapHint.textContent = "Arraste os vértices para reposicionar as geometrias.";
+  } else if (sourceData) {
+    mapHint.textContent = "Ative um modo de edição para modificar as feições.";
   }
 }
 
@@ -290,16 +409,17 @@ async function loadFile(file) {
     sourceCrs = projection.code;
     sourceCrsName = crsName;
     editing = false;
+    moving = false;
     fileName.textContent = file.name;
     crsLabel.textContent = projection.label;
     editToggle.disabled = false;
+    moveToggle.disabled = !parsed.features.some((feature) =>
+      isPolygonGeometry(feature.geometry));
     exportButton.disabled = false;
-    editToggle.classList.remove("is-active");
-    editLabel.textContent = "Ativar edição";
-    mapHint.textContent = "Arraste os vértices para reposicionar as geometrias.";
+    updateModeControls();
     renderFeatureList();
     renderFeatures(true);
-    setStatus("Arquivo carregado. Ative a edição para mover os vértices.");
+    setStatus("Arquivo carregado. Escolha um modo para editar as feições.");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Não foi possível abrir o arquivo.", true);
   }
@@ -336,12 +456,23 @@ fileInput.addEventListener("change", (event) => {
 editToggle.addEventListener("click", () => {
   if (!sourceData) return;
   editing = !editing;
-  editToggle.classList.toggle("is-active", editing);
-  editLabel.textContent = editing ? "Desativar edição" : "Ativar edição";
+  if (editing) moving = false;
+  updateModeControls();
   renderFeatures(false);
   setStatus(editing
     ? "Edição ativada. Arraste os pontos brancos para ajustar os vértices."
     : "Edição desativada.");
+});
+
+moveToggle.addEventListener("click", () => {
+  if (!sourceData) return;
+  moving = !moving;
+  if (moving) editing = false;
+  updateModeControls();
+  renderFeatures(false);
+  setStatus(moving
+    ? "Movimento ativado. Arraste o polígono para ajustar sua posição."
+    : "Movimento do polígono desativado.");
 });
 
 exportButton.addEventListener("click", exportGeoJson);

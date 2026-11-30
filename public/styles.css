@@ -227,6 +227,17 @@ h1 {
   border: 1px solid #e4e9e5;
 }
 
+.move-button {
+  margin-top: 8px;
+}
+
+.move-indicator {
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .secondary-button:not(:disabled):hover {
   border-color: #9db9a8;
 }
@@ -252,6 +263,10 @@ h1 {
 .is-active .edit-indicator {
   background: #36a06d;
   box-shadow: 0 0 0 3px #dcefe4;
+}
+
+.move-button.is-active .move-indicator {
+  color: var(--green-dark);
 }
 
 .crs-row {
@@ -451,6 +466,10 @@ h1 {
 
 .leaflet-container {
   font-family: "DM Sans", sans-serif;
+}
+
+.leaflet-container.move-mode .leaflet-interactive {
+  cursor: move;
 }
 
 .vertex-marker {
