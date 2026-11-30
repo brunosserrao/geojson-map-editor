@@ -17,7 +17,7 @@ Abra <http://localhost:3000>. É necessário ter conexão com a internet para ca
 2. Abra **Ações do polígono** no canto superior direito do mapa.
 3. Use **Ativar movimento do polígono** para arrastar uma geometria sem deformá-la, ou **Ativar edição** para mover vértices. A área acompanha os vértices em tempo real.
 4. Com a edição ativa, clique em um polígono para selecioná-lo e use **Excluir polígono selecionado** para removê-lo.
-5. Se o arquivo não tiver polígonos, use **Desenhar polígono**, clique em pelo menos três pontos no mapa e conclua o desenho. A nova geometria será salva como `MultiPolygon`.
+5. Se o arquivo não tiver polígonos, use **Desenhar polígono**, clique em pelo menos três pontos no mapa e abra novamente o menu de ações para concluir ou cancelar. A nova geometria será salva como `MultiPolygon`.
 6. Exporte o arquivo para baixar uma cópia com as coordenadas atualizadas.
 
 Use o botão de mira junto aos controles de zoom para reenquadrar os polígonos no mapa.

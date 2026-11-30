@@ -414,6 +414,7 @@ function startDrawingMode() {
   moving = false;
   drawing = true;
   drawingCoordinates = [];
+  setActionsMenuOpen(false);
   drawingPreview = L.layerGroup().addTo(map);
   map.doubleClickZoom.disable();
   map.getContainer().classList.add("draw-mode");
@@ -614,18 +615,18 @@ function displayFeatureName(feature, index) {
   const name = properties.name || properties.id;
   return typeof name === "string" || typeof name === "number"
     ? String(name)
-    : `Feição ${index + 1}`;
+    : `Polígono ${index + 1}`;
 }
 
 function renderFeatureList() {
   const features = sourceData.features;
-  featureCount.textContent = `${features.length} ${features.length === 1 ? "feição carregada" : "feições carregadas"}`;
+  featureCount.textContent = `${features.length} ${features.length === 1 ? "polígono carregado" : "polígonos carregados"}`;
   featureList.replaceChildren();
 
   if (features.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "Este arquivo não contém feições.";
+    empty.textContent = "Este arquivo não contém polígonos.";
     featureList.append(empty);
     return;
   }
@@ -646,7 +647,7 @@ function renderFeatureList() {
   if (features.length > 12) {
     const more = document.createElement("p");
     more.className = "empty-state";
-    more.textContent = `E mais ${features.length - 12} feições.`;
+    more.textContent = `E mais ${features.length - 12} polígonos.`;
     featureList.append(more);
   }
 }
@@ -731,10 +732,12 @@ function updateModeControls() {
     mapHint.textContent = "Clique no mapa para desenhar o novo polígono.";
   } else if (moving) {
     mapHint.textContent = "Arraste o polígono para movê-lo sem alterar sua forma.";
+  } else if (editing && hasPolygonFeature()) {
+    mapHint.textContent = "Clique para selecionar ou arraste os vértices para editar.";
   } else if (editing) {
-    mapHint.textContent = "Arraste os vértices para reposicionar as geometrias.";
+    mapHint.textContent = "Nenhum polígono. Use as ações do mapa para desenhar.";
   } else if (sourceData) {
-    mapHint.textContent = "Ative um modo de edição para modificar as feições.";
+    mapHint.textContent = "Abra as ações do mapa para modificar os polígonos.";
   }
 }
 
@@ -744,7 +747,7 @@ function validateGeoJson(data) {
   }
   data.features.forEach((feature, index) => {
     if (!feature || feature.type !== "Feature") {
-      throw new Error(`A feição ${index + 1} não está em formato GeoJSON válido.`);
+      throw new Error(`O item ${index + 1} não está em formato GeoJSON válido.`);
     }
   });
 }
@@ -771,7 +774,7 @@ async function loadFile(file) {
     renderFeatureList();
     renderFeatures(true);
     updateGeometryControls();
-    setStatus("Arquivo carregado. Escolha um modo para editar as feições.");
+    setStatus("Arquivo carregado. Escolha uma ação para editar os polígonos.");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Não foi possível abrir o arquivo.", true);
   }

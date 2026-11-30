@@ -176,7 +176,6 @@ h1 {
 }
 
 .upload-button,
-.secondary-button,
 .export-button {
   display: flex;
   align-items: center;
