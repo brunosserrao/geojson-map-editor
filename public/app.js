@@ -175,6 +175,20 @@ function isPolygonGeometry(geometry) {
     (geometry.type === "Polygon" || geometry.type === "MultiPolygon");
 }
 
+function updateRenderedPolygon(featureIndex) {
+  const geometry = sourceData.features[featureIndex].geometry;
+  if (!isPolygonGeometry(geometry)) return;
+
+  featureLayer.eachLayer((layer) => {
+    const displayFeature = layer.feature;
+    if (displayFeature &&
+        displayFeature._sourceFeatureIndex === featureIndex &&
+        typeof layer.setLatLngs === "function") {
+      layer.setLatLngs(toLeafletLatLngs(geometry.coordinates));
+    }
+  });
+}
+
 function startPolygonDrag(event, layer, featureIndex) {
   if (!moving || editing || (event.originalEvent.button !== undefined &&
       event.originalEvent.button !== 0)) {
@@ -226,7 +240,7 @@ function startPolygonDrag(event, layer, featureIndex) {
   window.addEventListener("blur", finishDrag, { once: true });
 }
 
-function addPositionHandles(positions, isRing) {
+function addPositionHandles(positions, isRing, featureIndex) {
   if (!Array.isArray(positions) || positions.length === 0) return;
   const first = positions[0];
   const last = positions[positions.length - 1];
@@ -249,7 +263,7 @@ function addPositionHandles(positions, isRing) {
       })
     });
 
-    marker.on("dragend", (event) => {
+    const updatePosition = (event) => {
       const { lat, lng } = event.target.getLatLng();
       const updated = transformPosition([lng, lat], WGS84, sourceCrs);
       position[0] = updated[0];
@@ -258,38 +272,47 @@ function addPositionHandles(positions, isRing) {
         last[0] = updated[0];
         last[1] = updated[1];
       }
-      renderFeatures(false);
+      updateRenderedPolygon(featureIndex);
+    };
+
+    marker.on("drag", updatePosition);
+    marker.on("dragend", (event) => {
+      updatePosition(event);
       setStatus("Vértice atualizado. Exporte o arquivo para salvar as alterações.");
     });
     marker.addTo(editLayer);
   }
 }
 
-function visitGeometryPositions(geometry) {
+function visitGeometryPositions(geometry, featureIndex) {
   if (!geometry) return;
   if (geometry.type === "GeometryCollection") {
-    geometry.geometries.forEach(visitGeometryPositions);
+    geometry.geometries.forEach((child) =>
+      visitGeometryPositions(child, featureIndex));
     return;
   }
 
   const coordinates = geometry.coordinates;
   switch (geometry.type) {
     case "Point":
-      addPositionHandles([coordinates], false);
+      addPositionHandles([coordinates], false, featureIndex);
       break;
     case "MultiPoint":
     case "LineString":
-      addPositionHandles(coordinates, false);
+      addPositionHandles(coordinates, false, featureIndex);
       break;
     case "MultiLineString":
-      coordinates.forEach((line) => addPositionHandles(line, false));
+      coordinates.forEach((line) =>
+        addPositionHandles(line, false, featureIndex));
       break;
     case "Polygon":
-      coordinates.forEach((ring) => addPositionHandles(ring, true));
+      coordinates.forEach((ring) =>
+        addPositionHandles(ring, true, featureIndex));
       break;
     case "MultiPolygon":
       coordinates.forEach((polygon) =>
-        polygon.forEach((ring) => addPositionHandles(ring, true)));
+        polygon.forEach((ring) =>
+          addPositionHandles(ring, true, featureIndex)));
       break;
     default:
       throw new Error(`Tipo de geometria não suportado: ${geometry.type || "desconhecido"}.`);
@@ -358,7 +381,8 @@ function renderFeatures(fitBounds) {
   }
 
   if (editing) {
-    sourceData.features.forEach((feature) => visitGeometryPositions(feature.geometry));
+    sourceData.features.forEach((feature, index) =>
+      visitGeometryPositions(feature.geometry, index));
   }
 
   if (fitBounds) {
