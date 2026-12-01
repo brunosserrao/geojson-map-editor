@@ -9,10 +9,12 @@
     "start:web": "node server.js",
     "icons": "node scripts/generate-icons.js",
     "prestart": "npm run icons",
-    "dist:win": "npm run icons && electron-builder --win portable",
+    "dist:win": "npm run dist:win:x64",
+    "dist:win:x64": "npm run icons && electron-builder --win nsis --x64",
+    "dist:win:arm64": "npm run icons && electron-builder --win nsis --arm64",
     "dist:linux": "npm run icons && electron-builder --linux AppImage deb",
     "dist:mac": "npm run icons && electron-builder --mac dmg zip",
-    "dist": "npm run icons && electron-builder --win portable --linux AppImage deb"
+    "dist": "npm run icons && electron-builder --win nsis --linux AppImage deb"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -43,8 +45,12 @@
       "buildResources": "build"
     },
     "win": {
-      "target": "portable",
+      "target": "nsis",
       "icon": "build/icons/win/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     },
     "mac": {
       "icon": "build/icons/mac/icon.icns"

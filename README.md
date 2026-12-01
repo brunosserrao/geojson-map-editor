@@ -28,11 +28,13 @@ Gere os pacotes na plataforma correspondente:
 
 ```sh
 npm run dist:win
+npm run dist:win:x64
+npm run dist:win:arm64
 npm run dist:linux
 npm run dist:mac
 ```
 
-O Windows gera um executável portátil `.exe`, sem instalador; o Linux gera pacotes AppImage e deb; o macOS gera `.dmg` e `.zip`. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
+No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; o macOS gera `.dmg` e `.zip`. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
 
 ## Usar
 
