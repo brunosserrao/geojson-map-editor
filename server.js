@@ -10,6 +10,10 @@ app.use(
   express.static(path.join(__dirname, "node_modules", "leaflet", "dist"))
 );
 app.use(
+  "/node_modules/leaflet-draw/dist",
+  express.static(path.join(__dirname, "node_modules", "leaflet-draw", "dist"))
+);
+app.use(
   "/node_modules/proj4/dist",
   express.static(path.join(__dirname, "node_modules", "proj4", "dist"))
 );

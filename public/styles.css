@@ -30,7 +30,8 @@ input {
 .app-shell {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
-  width: min(1600px, 100%);
+  width: 100%;
+  max-width: none;
   height: calc(100vh - 40px);
   min-height: 650px;
   margin: 0 auto;
@@ -67,12 +68,17 @@ input {
   width: 42px;
   height: 42px;
   place-items: center;
-  color: white;
-  font-family: "Manrope", sans-serif;
-  font-size: 23px;
-  font-weight: 800;
-  background: var(--green);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e3e9e5;
   border-radius: 13px;
+  box-shadow: 0 4px 12px rgb(35 54 43 / 8%);
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .eyebrow,
@@ -435,19 +441,19 @@ h1 {
   font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
-.leaflet-bar a.leaflet-control-zoom-center {
+.leaflet-bar a.leaflet-control-zoom-center,
+.leaflet-bar a.leaflet-control-zoom-action {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.leaflet-control-zoom-center svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2;
+.leaflet-control-zoom-action.leaflet-disabled {
+  pointer-events: none;
+}
+
+.leaflet-bar a.leaflet-control-zoom-action[hidden] {
+  display: none;
 }
 
 .leaflet-control-zoom-center.is-disabled {
