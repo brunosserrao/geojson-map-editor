@@ -780,7 +780,7 @@ async function loadFile(file) {
   }
 }
 
-function exportGeoJson() {
+async function exportGeoJson() {
   if (!sourceData) return;
   const output = {
     ...sourceData,
@@ -789,18 +789,36 @@ function exportGeoJson() {
       properties: { name: sourceCrsName }
     }
   };
-  const blob = new Blob([`${JSON.stringify(output, null, 2)}\n`], {
-    type: "application/geo+json"
-  });
-  const url = URL.createObjectURL(blob);
-  const download = document.createElement("a");
-  download.href = url;
-  download.download = `${fileName.textContent.replace(/\.(geo)?json$/i, "") || "geojson"}-editado.geojson`;
-  document.body.append(download);
-  download.click();
-  download.remove();
-  URL.revokeObjectURL(url);
-  setStatus("GeoJSON exportado com as coordenadas atualizadas.");
+  const contents = `${JSON.stringify(output, null, 2)}\n`;
+  const filename = `${fileName.textContent.replace(/\.(geo)?json$/i, "") || "geojson"}-editado.geojson`;
+
+  try {
+    if (window.desktop && typeof window.desktop.saveGeoJson === "function") {
+      const result = await window.desktop.saveGeoJson({ filename, contents });
+      if (!result || result.canceled) {
+        setStatus("Exportação cancelada.");
+        return;
+      }
+      setStatus("GeoJSON salvo com as coordenadas atualizadas.");
+      return;
+    }
+
+    const blob = new Blob([contents], { type: "application/geo+json" });
+    const url = URL.createObjectURL(blob);
+    const download = document.createElement("a");
+    download.href = url;
+    download.download = filename;
+    document.body.append(download);
+    download.click();
+    download.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("GeoJSON exportado com as coordenadas atualizadas.");
+  } catch (error) {
+    setStatus(
+      error instanceof Error ? `Falha ao exportar: ${error.message}` : "Falha ao exportar o GeoJSON.",
+      true
+    );
+  }
 }
 
 fileInput.addEventListener("change", (event) => {

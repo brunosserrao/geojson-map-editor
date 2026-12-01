@@ -2,14 +2,36 @@
 
 Aplicação local para visualizar, editar e exportar arquivos GeoJSON sobre o mapa OpenStreetMap.
 
-## Executar
+## Executar no navegador
+
+```sh
+npm install
+npm run start:web
+```
+
+Abra <http://localhost:3000>.
+
+## Executar como aplicativo desktop
+
+Instale Node.js 22.12 ou superior e as dependências:
 
 ```sh
 npm install
 npm start
 ```
 
-Abra <http://localhost:3000>. É necessário ter conexão com a internet para carregar os mapas e as bibliotecas Leaflet/Proj4.
+O Electron abre a interface local em uma janela desktop. O mapa OpenStreetMap ainda precisa de conexão com a internet.
+
+## Gerar pacotes
+
+Gere os pacotes na plataforma correspondente:
+
+```sh
+npm run dist:win
+npm run dist:linux
+```
+
+O Windows gera um executável portátil `.exe`, sem instalador; o Linux gera pacotes AppImage e deb. Os arquivos são gravados em `release/`. Para distribuir ambos os sistemas, execute cada comando em um runner Windows ou Linux, respectivamente.
 
 ## Usar
 

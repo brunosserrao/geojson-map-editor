@@ -1,8 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
   color-scheme: light;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   color: #17251f;
   background: #eef2ee;
   font-synthesis: none;
@@ -99,7 +97,7 @@ p {
 h1,
 .intro h2,
 .section-heading h2 {
-  font-family: "Manrope", sans-serif;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
 h1 {
@@ -434,7 +432,7 @@ h1 {
 }
 
 .leaflet-container {
-  font-family: "DM Sans", sans-serif;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
 .leaflet-bar a.leaflet-control-zoom-center {
@@ -518,7 +516,7 @@ h1 {
 .polygon-actions-menu h2 {
   margin: 0 0 10px;
   color: #28382f;
-  font-family: "Manrope", sans-serif;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   font-size: 12px;
   font-weight: 700;
 }
