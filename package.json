@@ -7,10 +7,12 @@
   "scripts": {
     "start": "electron .",
     "start:web": "node server.js",
-    "dist:win": "electron-builder --win portable",
-    "dist:linux": "electron-builder --linux AppImage deb",
-    "dist:mac": "electron-builder --mac dmg zip",
-    "dist": "electron-builder --win portable --linux AppImage deb"
+    "icons": "node scripts/generate-icons.js",
+    "prestart": "npm run icons",
+    "dist:win": "npm run icons && electron-builder --win portable",
+    "dist:linux": "npm run icons && electron-builder --linux AppImage deb",
+    "dist:mac": "npm run icons && electron-builder --mac dmg zip",
+    "dist": "npm run icons && electron-builder --win portable --linux AppImage deb"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -22,24 +24,33 @@
   },
   "devDependencies": {
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "png2icons": "^2.0.1",
+    "sharp": "^0.35.6"
   },
   "build": {
     "appId": "com.geojsonmapeditor.app",
     "productName": "GeoJSON Editor",
     "files": [
+      "build/icons/png/512x512.png",
       "main.js",
       "preload.js",
       "public/**/*",
       "package.json"
     ],
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "build/icons/win/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icons/mac/icon.icns"
     },
     "linux": {
+      "icon": "build/icons/png",
       "category": "Utility",
       "target": [
         "AppImage",

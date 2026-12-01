@@ -29,9 +29,10 @@ Gere os pacotes na plataforma correspondente:
 ```sh
 npm run dist:win
 npm run dist:linux
+npm run dist:mac
 ```
 
-O Windows gera um executável portátil `.exe`, sem instalador; o Linux gera pacotes AppImage e deb. Os arquivos são gravados em `release/`. Para distribuir ambos os sistemas, execute cada comando em um runner Windows ou Linux, respectivamente.
+O Windows gera um executável portátil `.exe`, sem instalador; o Linux gera pacotes AppImage e deb; o macOS gera `.dmg` e `.zip`. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
 
 ## Usar
 
@@ -45,3 +46,7 @@ O Windows gera um executável portátil `.exe`, sem instalador; o Linux gera pac
 Use o botão de mira junto aos controles de zoom para reenquadrar os polígonos no mapa.
 
 O mapa é exibido em WGS 84 (EPSG:4326). Arquivos com EPSG:4326, EPSG:3857 e UTM WGS 84 (EPSG:326xx/327xx), incluindo EPSG:32733, são convertidos para o mapa e exportados novamente no CRS original. Se o arquivo não declarar CRS, é considerado EPSG:4326.
+
+## Ícone do aplicativo
+
+A imagem-fonte fica em `scripts/icon.png`. O comando `npm run icons` ajusta a imagem para preencher um canvas quadrado e gera os arquivos Windows (`.ico`), macOS (`.icns`) e PNGs em vários tamanhos para Linux em `build/icons/`. A geração é executada automaticamente ao iniciar o Electron ou antes de empacotar.
