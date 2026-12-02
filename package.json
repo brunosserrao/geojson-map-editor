@@ -2,6 +2,10 @@
   "name": "geojson-map-editor",
   "version": "1.0.0",
   "private": true,
+  "author": {
+    "name": "Bruno Serrão",
+    "email": "brunosserrao@gmail.com"
+  },
   "description": "Visualizador e editor de GeoJSON sobre OpenStreetMap",
   "main": "main.js",
   "scripts": {
