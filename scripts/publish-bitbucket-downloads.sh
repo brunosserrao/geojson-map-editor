@@ -15,7 +15,7 @@ esac
 downloads_url="https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/downloads"
 uploaded=0
 
-for artifact in release/*.dmg release/*.deb release/*.exe; do
+for artifact in release/*.deb release/*.exe; do
   [ -f "$artifact" ] || continue
   echo "Enviando $(basename "$artifact") para Bitbucket Downloads."
   curl --fail --silent --show-error \
@@ -26,8 +26,8 @@ for artifact in release/*.dmg release/*.deb release/*.exe; do
   uploaded=$((uploaded + 1))
 done
 
-if [ "$uploaded" -lt 3 ]; then
-  echo "Esperava pelo menos um DMG, um DEB e um instalador EXE; arquivos enviados: $uploaded." >&2
+if [ "$uploaded" -lt 2 ]; then
+  echo "Esperava pelo menos um DEB e um instalador EXE; arquivos enviados: $uploaded." >&2
   exit 1
 fi
 

@@ -34,34 +34,21 @@ pipelines:
             - git fetch origin main
             - git merge-base --is-ancestor "$BITBUCKET_COMMIT" origin/main || { echo "Release tag must point to a commit merged into main." >&2; exit 1; }
 
-      - parallel:
-          - step:
-              name: Build DEB and Windows installer
-              caches:
-                - npm
-              script:
-                - npm run check:node
-                - dpkg --add-architecture i386
-                - apt-get update
-                - apt-get install -y --no-install-recommends wine wine32:i386
-                - npm ci --include=optional
-                - npm run dist:linux:deb
-                - npm run dist:win:x64
-              artifacts:
-                - release/*.deb
-                - release/*.exe
-
-          - step:
-              name: Build macOS DMG
-              runs-on:
-                - self.hosted
-                - macos
-              script:
-                - npm run check:node
-                - npm ci --include=optional
-                - npm run dist:mac:dmg
-              artifacts:
-                - release/*.dmg
+      - step:
+          name: Build Linux and Windows installers
+          caches:
+            - npm
+          script:
+            - npm run check:node
+            - dpkg --add-architecture i386
+            - apt-get update
+            - apt-get install -y --no-install-recommends wine wine32:i386
+            - npm ci --include=optional
+            - npm run dist:linux:deb
+            - npm run dist:win:x64
+          artifacts:
+            - release/*.deb
+            - release/*.exe
 
       - step:
           name: Publish installers to Bitbucket Downloads

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const releaseDirectory = path.join(__dirname, "..", "release");
-const requiredExtensions = [".dmg", ".deb", ".exe"];
+const requiredExtensions = [".deb", ".exe"];
 let failed = false;
 
 for (const extension of requiredExtensions) {
