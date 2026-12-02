@@ -41,8 +41,9 @@ pipelines:
                 - npm
               script:
                 - npm run check:node
+                - dpkg --add-architecture i386
                 - apt-get update
-                - apt-get install -y --no-install-recommends wine
+                - apt-get install -y --no-install-recommends wine wine32:i386
                 - npm ci --include=optional
                 - npm run dist:linux:deb
                 - npm run dist:win:x64
