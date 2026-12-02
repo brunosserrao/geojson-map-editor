@@ -57,7 +57,7 @@ git push origin vX.Y.Z
 
 O envio da tag dispara os builds e a publicação do DMG, DEB e instalador Windows NSIS x64 em **Downloads** do Bitbucket. O pipeline valida que a tag `vX.Y.Z` corresponde às versões em `package.json` e `package-lock.json` e que o commit marcado já está em `main`. O build de DMG usa o runner macOS self-hosted com os labels `self.hosted` e `macos`; o build Linux/Windows usa o runner Linux e Wine para gerar o instalador Windows.
 
-Configure a variável protegida `BITBUCKET_DOWNLOADS_TOKEN` com um repository access token que tenha o escopo `repository:write`, necessário para enviar arquivos a Downloads. Não grave tokens no código ou em arquivos do repositório. Os builds iniciais não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
+Em **Configurações do repositório → Pipelines → Variáveis do repositório**, configure `BITBUCKET_DOWNLOADS_TOKEN` com o valor de um repository access token que tenha o escopo `repository:write`, e mantenha **Protegido** marcado. Esse token só é usado para enviar arquivos a Downloads; não grave seu valor no código ou em arquivos do repositório. Os builds iniciais não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
 
 ## Usar
 
