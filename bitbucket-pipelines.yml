@@ -19,7 +19,7 @@ pipelines:
             - npm
           script:
             - npm run check:node
-            - npm ci
+            - npm ci --include=optional
             - npm run check:branch
             - npm run check:syntax
             - npm run icons
@@ -43,7 +43,7 @@ pipelines:
                 - npm run check:node
                 - apt-get update
                 - apt-get install -y --no-install-recommends wine
-                - npm ci
+                - npm ci --include=optional
                 - npm run dist:linux:deb
                 - npm run dist:win:x64
               artifacts:
@@ -57,7 +57,7 @@ pipelines:
                 - macos
               script:
                 - npm run check:node
-                - npm ci
+                - npm ci --include=optional
                 - npm run dist:mac:dmg
               artifacts:
                 - release/*.dmg
