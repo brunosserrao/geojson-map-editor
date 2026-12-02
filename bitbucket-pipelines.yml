@@ -1,0 +1,71 @@
+image: node:22-bookworm
+
+clone:
+  depth: full
+
+options:
+  max-time: 60
+
+definitions:
+  caches:
+    npm: ~/.npm
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Validate pull request
+          caches:
+            - npm
+          script:
+            - npm run check:node
+            - npm ci
+            - npm run check:branch
+            - npm run check:syntax
+            - npm run icons
+
+  tags:
+    'v*':
+      - step:
+          name: Validate release tag
+          script:
+            - npm run check:node
+            - npm run check:release-tag
+            - git fetch origin main
+            - git merge-base --is-ancestor "$BITBUCKET_COMMIT" origin/main || { echo "Release tag must point to a commit merged into main." >&2; exit 1; }
+
+      - parallel:
+          - step:
+              name: Build DEB and Windows installer
+              caches:
+                - npm
+              script:
+                - npm run check:node
+                - apt-get update
+                - apt-get install -y --no-install-recommends wine
+                - npm ci
+                - npm run dist:linux:deb
+                - npm run dist:win:x64
+              artifacts:
+                - release/*.deb
+                - release/*.exe
+
+          - step:
+              name: Build macOS DMG
+              runs-on:
+                - self.hosted
+                - macos
+              script:
+                - npm run check:node
+                - npm ci
+                - npm run dist:mac:dmg
+              artifacts:
+                - release/*.dmg
+
+      - step:
+          name: Publish installers to Bitbucket Downloads
+          script:
+            - apt-get update
+            - apt-get install -y --no-install-recommends curl ca-certificates
+            - npm run check:release-artifacts
+            - sh scripts/publish-bitbucket-downloads.sh

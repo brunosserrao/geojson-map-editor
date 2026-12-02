@@ -9,11 +9,18 @@
     "start:web": "node server.js",
     "icons": "node scripts/generate-icons.js",
     "prestart": "npm run icons",
+    "check:node": "node scripts/check-node-version.js",
+    "check:branch": "node scripts/check-branch-name.js",
+    "check:syntax": "node --check main.js && node --check preload.js && node --check server.js && node --check public/app.js && node --check scripts/generate-icons.js && node --check scripts/check-node-version.js && node --check scripts/check-branch-name.js && node --check scripts/validate-release-tag.js && node --check scripts/validate-release-artifacts.js && sh -n scripts/publish-bitbucket-downloads.sh",
+    "check:release-tag": "node scripts/validate-release-tag.js",
+    "check:release-artifacts": "node scripts/validate-release-artifacts.js",
     "dist:win": "npm run dist:win:x64",
     "dist:win:x64": "npm run icons && electron-builder --win nsis --x64",
     "dist:win:arm64": "npm run icons && electron-builder --win nsis --arm64",
     "dist:linux": "npm run icons && electron-builder --linux AppImage deb",
+    "dist:linux:deb": "npm run icons && electron-builder --linux deb",
     "dist:mac": "npm run icons && electron-builder --mac dmg zip",
+    "dist:mac:dmg": "npm run icons && electron-builder --mac dmg",
     "dist": "npm run icons && electron-builder --win nsis --linux AppImage deb"
   },
   "engines": {

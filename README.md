@@ -36,6 +36,29 @@ npm run dist:mac
 
 No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; o macOS gera `.dmg` e `.zip`. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
 
+## Releases pelo Bitbucket
+
+Use branches com nomes em minúsculas e hífens:
+
+- `feature/<slug>` para mudanças que pedem incremento MINOR.
+- `bugfix/<slug>` para correções que pedem incremento PATCH.
+- `breaking/<slug>` para mudanças incompatíveis que pedem incremento MAJOR.
+
+Esses prefixos classificam as mudanças; não altere a versão em cada PR de feature/correção. Ao preparar um release, considere todas as mudanças desde a última versão e use o maior incremento necessário. Crie uma branch `release/vX.Y.Z`, atualize `package.json` e `package-lock.json` juntos com `npm version X.Y.Z --no-git-tag-version`, e abra um PR para `main`.
+
+A pipeline valida os PRs e os nomes de branch. Configure no Bitbucket a aprovação obrigatória e bloqueie pushes diretos para `main`. Restrinja também a criação de tags `v*` aos responsáveis por releases. Depois que o PR de release for aprovado e mesclado, crie e envie uma tag que corresponda à versão dos manifests:
+
+```sh
+git checkout main
+git pull --ff-only
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+O envio da tag dispara os builds e a publicação do DMG, DEB e instalador Windows NSIS x64 em **Downloads** do Bitbucket. O pipeline valida que a tag `vX.Y.Z` corresponde às versões em `package.json` e `package-lock.json` e que o commit marcado já está em `main`. O build de DMG usa o runner macOS self-hosted com os labels `self.hosted` e `macos`; o build Linux/Windows usa o runner Linux e Wine para gerar o instalador Windows.
+
+Configure a variável protegida `BITBUCKET_DOWNLOADS_TOKEN` com um repository access token que tenha o escopo `repository:write`, necessário para enviar arquivos a Downloads. Não grave tokens no código ou em arquivos do repositório. Os builds iniciais não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
+
 ## Usar
 
 1. Selecione um arquivo GeoJSON do tipo `FeatureCollection`.
