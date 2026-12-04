@@ -46,7 +46,7 @@ Use branches com nomes em minúsculas e hífens:
 
 Esses prefixos classificam as mudanças; não altere a versão em cada PR de feature/correção. Ao preparar um release, considere todas as mudanças desde a última versão e use o maior incremento necessário. Crie uma branch `release/vX.Y.Z`, atualize `package.json` e `package-lock.json` juntos com `npm version X.Y.Z --no-git-tag-version`, e abra um PR para `main`.
 
-A pipeline valida os PRs e os nomes de branch. Configure no Bitbucket a aprovação obrigatória e bloqueie pushes diretos para `main`. Restrinja também a criação de tags `v*` aos responsáveis por releases. Depois que o PR de release for aprovado e mesclado, crie e envie uma tag que corresponda à versão dos manifests:
+A pipeline valida o nome da branch e a sintaxe nos PRs. Para tags, confere a versão dos manifests e se o commit já está em `main`; ela não instala dependências, gera instaladores nem publica arquivos. Configure no Bitbucket a aprovação obrigatória e bloqueie pushes diretos para `main`. Restrinja também a criação de tags `v*` aos responsáveis por releases. Depois que o PR de release for aprovado e mesclado, crie e envie uma tag que corresponda à versão dos manifests:
 
 ```sh
 git checkout main
@@ -55,9 +55,9 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-O envio da tag dispara os builds e a publicação do DEB e do instalador Windows NSIS x64 em **Downloads** do Bitbucket. O pipeline valida que a tag `vX.Y.Z` corresponde às versões em `package.json` e `package-lock.json` e que o commit marcado já está em `main`. O build Linux/Windows usa o runner Linux com Wine de 64 e 32 bits, necessário para o NSIS gerar o desinstalador Windows. O macOS não é gerado pela pipeline; para criar os pacotes macOS manualmente, use `npm run dist:mac` em um Mac.
+O envio da tag dispara somente as validações de versão e de ancestralidade do commit. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/`. A pipeline não copia arquivos para **Downloads** do Bitbucket.
 
-Em **Configurações do repositório → Pipelines → Variáveis do repositório**, configure `BITBUCKET_DOWNLOADS_TOKEN` com o valor de um repository access token que tenha o escopo `repository:write`, e mantenha **Protegido** marcado. Esse token só é usado para enviar arquivos a Downloads; não grave seu valor no código ou em arquivos do repositório. Os builds iniciais não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
+As variáveis `BITBUCKET_DOWNLOADS_TOKEN` e `BITBUCKET_REPO_FULL_NAME` não são mais necessárias para a pipeline e podem ser removidas das variáveis do repositório. Os instaladores gerados manualmente não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
 
 ## Usar
 
