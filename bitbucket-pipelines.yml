@@ -6,23 +6,15 @@ clone:
 options:
   max-time: 60
 
-definitions:
-  caches:
-    npm: ~/.npm
-
 pipelines:
   pull-requests:
     '**':
       - step:
           name: Validate pull request
-          caches:
-            - npm
           script:
             - npm run check:node
-            - npm ci --include=optional
             - npm run check:branch
             - npm run check:syntax
-            - npm run icons
 
   tags:
     'v*':
@@ -33,27 +25,3 @@ pipelines:
             - npm run check:release-tag
             - git fetch origin main
             - git merge-base --is-ancestor "$BITBUCKET_COMMIT" origin/main || { echo "Release tag must point to a commit merged into main." >&2; exit 1; }
-
-      - step:
-          name: Build Linux and Windows installers
-          caches:
-            - npm
-          script:
-            - npm run check:node
-            - dpkg --add-architecture i386
-            - apt-get update
-            - apt-get install -y --no-install-recommends wine wine32:i386
-            - npm ci --include=optional
-            - npm run dist:linux:deb
-            - npm run dist:win:x64
-          artifacts:
-            - release/*.deb
-            - release/*.exe
-
-      - step:
-          name: Publish installers to Bitbucket Downloads
-          script:
-            - apt-get update
-            - apt-get install -y --no-install-recommends curl ca-certificates
-            - npm run check:release-artifacts
-            - sh scripts/publish-bitbucket-downloads.sh
