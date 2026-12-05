@@ -38,26 +38,24 @@ No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e
 
 ## Releases pelo Bitbucket
 
-Use branches com nomes em minúsculas e hífens:
+Use branches com nomes em minúsculas e hífens para que a pipeline escolha o incremento:
 
 - `feature/<slug>` para mudanças que pedem incremento MINOR.
 - `bugfix/<slug>` para correções que pedem incremento PATCH.
 - `breaking/<slug>` para mudanças incompatíveis que pedem incremento MAJOR.
 
-Esses prefixos classificam as mudanças; não altere a versão em cada PR de feature/correção. Ao preparar um release, considere todas as mudanças desde a última versão e use o maior incremento necessário. Crie uma branch `release/vX.Y.Z`, atualize `package.json` e `package-lock.json` juntos com `npm version X.Y.Z --no-git-tag-version`, e abra um PR para `main`.
+Depois que um PR for aprovado e mesclado em `main`, a pipeline atualiza `package.json` e `package-lock.json`, cria um commit de release e publica a tag Git `vX.Y.Z`. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e a pipeline apenas cria a tag.
 
-A pipeline valida o nome da branch e a sintaxe nos PRs. Para tags, confere a versão dos manifests e se o commit já está em `main`; ela não instala dependências, gera instaladores nem publica arquivos. Configure no Bitbucket a aprovação obrigatória e bloqueie pushes diretos para `main`. Restrinja também a criação de tags `v*` aos responsáveis por releases. Depois que o PR de release for aprovado e mesclado, crie e envie uma tag que corresponda à versão dos manifests:
+Configure no Bitbucket:
 
-```sh
-git checkout main
-git pull --ff-only
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
+- aprovação obrigatória de PRs para `main`;
+- merge strategy **merge commit**, para que a pipeline identifique a branch de origem;
+- a variável de repositório segura `BITBUCKET_RELEASE_TOKEN`, com um repository access token que tenha permissão de escrita;
+- permissão para esse token enviar o commit de release à `main` e criar tags `v*` (a pipeline precisa dessa exceção às restrições de push direto).
 
-O envio da tag dispara somente as validações de versão e de ancestralidade do commit. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/`. A pipeline não copia arquivos para **Downloads** do Bitbucket.
+Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. A tag dispara a validação de versão e de ancestralidade do commit; a pipeline não gera instaladores nem publica arquivos em **Downloads** do Bitbucket. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/`.
 
-As variáveis `BITBUCKET_DOWNLOADS_TOKEN` e `BITBUCKET_REPO_FULL_NAME` não são mais necessárias para a pipeline e podem ser removidas das variáveis do repositório. Os instaladores gerados manualmente não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
+As variáveis `BITBUCKET_DOWNLOADS_TOKEN` não são necessárias e podem ser removidas. `BITBUCKET_REPO_FULL_NAME` é fornecida pelo Bitbucket. Os instaladores gerados manualmente não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
 
 ## Usar
 

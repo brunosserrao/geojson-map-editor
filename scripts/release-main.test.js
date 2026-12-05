@@ -1,0 +1,78 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { getVersionBump, sourceBranchFromMergeSubject } = require("./release-main");
+
+test("reads supported Bitbucket pull request merge subjects", () => {
+  assert.equal(
+    sourceBranchFromMergeSubject("Mesclado em bugfix/map-load (pull request #12)"),
+    "bugfix/map-load"
+  );
+  assert.equal(
+    sourceBranchFromMergeSubject("Merged in feature/new-tool (pull request #13)"),
+    "feature/new-tool"
+  );
+  assert.equal(
+    sourceBranchFromMergeSubject("Mesclado em release/v1.2.3 (pull request #14)"),
+    "release/v1.2.3"
+  );
+});
+
+test("ignores commits that do not identify a supported pull request branch", () => {
+  assert.equal(sourceBranchFromMergeSubject("chore: release v1.2.3"), null);
+  assert.equal(
+    sourceBranchFromMergeSubject("Mesclado em hotfix/urgent (pull request #15)"),
+    null
+  );
+});
+
+test("maps branch prefixes to semantic version increments", () => {
+  assert.equal(getVersionBump("feature/new-tool"), "minor");
+  assert.equal(getVersionBump("bugfix/map-load"), "patch");
+  assert.equal(getVersionBump("breaking/new-format"), "major");
+});
+
+test("prepares a version commit and tag for a merged bugfix", () => {
+  const projectDirectory = path.resolve(__dirname, "..");
+  const tempDirectory = mkdtempSync(path.join(os.tmpdir(), "release-main-"));
+
+  try {
+    mkdirSync(path.join(tempDirectory, "scripts"));
+    cpSync(path.join(projectDirectory, "package.json"), path.join(tempDirectory, "package.json"));
+    cpSync(path.join(projectDirectory, "package-lock.json"), path.join(tempDirectory, "package-lock.json"));
+    cpSync(
+      path.join(projectDirectory, "scripts/release-main.js"),
+      path.join(tempDirectory, "scripts/release-main.js")
+    );
+
+    const git = (args) => execFileSync("git", args, {
+      cwd: tempDirectory,
+      encoding: "utf8"
+    });
+    git(["init", "-q"]);
+    git(["config", "user.name", "Release test"]);
+    git(["config", "user.email", "release-test@example.com"]);
+    git(["add", "package.json", "package-lock.json", "scripts/release-main.js"]);
+    git(["commit", "-qm", "Mesclado em bugfix/map-load (pull request #1)"]);
+
+    execFileSync(process.execPath, ["scripts/release-main.js"], {
+      cwd: tempDirectory,
+      env: { ...process.env, BITBUCKET_BRANCH: "main" },
+      stdio: "ignore"
+    });
+
+    const packageJson = JSON.parse(readFileSync(path.join(tempDirectory, "package.json"), "utf8"));
+    const packageLock = JSON.parse(readFileSync(path.join(tempDirectory, "package-lock.json"), "utf8"));
+    assert.equal(packageJson.version, "1.0.6");
+    assert.equal(packageLock.version, packageJson.version);
+    assert.equal(packageLock.packages[""].version, packageJson.version);
+    assert.equal(git(["tag", "--list", "v1.0.6"]).trim(), "v1.0.6");
+  } finally {
+    rmSync(tempDirectory, { recursive: true, force: true });
+  }
+});

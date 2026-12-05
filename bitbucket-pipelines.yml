@@ -15,6 +15,21 @@ pipelines:
             - npm run check:node
             - npm run check:branch
             - npm run check:syntax
+            - npm run test:release
+
+  branches:
+    main:
+      - step:
+          name: Release merged pull request
+          script:
+            - npm run check:node
+            - |
+              RELEASE_TAG=$(npm run --silent release:main)
+              if [ -n "$RELEASE_TAG" ]; then
+                test -n "$BITBUCKET_RELEASE_TOKEN" || { echo "Configure BITBUCKET_RELEASE_TOKEN as a secured repository variable." >&2; exit 1; }
+                git remote set-url origin "https://x-token-auth:${BITBUCKET_RELEASE_TOKEN}@bitbucket.org/${BITBUCKET_REPO_FULL_NAME}.git"
+                git push origin HEAD:main "refs/tags/$RELEASE_TAG"
+              fi
 
   tags:
     'v*':
