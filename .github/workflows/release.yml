@@ -33,7 +33,8 @@ jobs:
           # por token), então o commit de release entra pela própria plataforma:
           # branch com o bump, PR, merge e tag — tudo com GITHUB_TOKEN.
           TAG="${{ steps.tag.outputs.tag }}"
-          BRANCH="release/${TAG#v}"
+          # Prefixo v obrigatório: check-branch-name só aceita release/vX.Y.Z.
+          BRANCH="release/v${TAG#v}"
           # -f: uma execução anterior pode ter deixado a branch sem PR aberto,
           # bloqueando o novo push como non-fast-forward.
           git push -f origin "HEAD:${BRANCH}"
