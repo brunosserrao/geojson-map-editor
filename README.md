@@ -44,7 +44,7 @@ npm run dist:linux
 npm run dist:mac
 ```
 
-No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; `dist:mac` gera apenas um `.dmg` para macOS. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
+No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o nome do arquivo inclui a arquitetura (`x64` ou `arm64`) e o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; `dist:mac` gera apenas um `.dmg` para macOS. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
 
 Somente os builds usados para gerar instaladores incluem o Google Tag Manager (`GTM-N6T7DVJ8`). O rastreamento é carregado quando o aplicativo instalado é executado com acesso à internet; os builds web e de desenvolvimento não o carregam. As tags do Google Analytics devem estar configuradas nesse container do Tag Manager.
 
