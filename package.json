@@ -10,40 +10,56 @@
   "description": "Visualizador e editor de GeoJSON sobre OpenStreetMap",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
-    "start:web": "node server.js",
+    "start": "ng serve",
+    "start:electron": "electron .",
+    "start:web": "npm run build && node server.js",
     "icons": "node scripts/generate-icons.js",
-    "prestart": "npm run icons",
+    "prestart:electron": "npm run build && npm run icons",
+    "build": "ng build --configuration production",
+    "build:installer": "ng build --configuration production,installer",
     "check:node": "node scripts/check-node-version.js",
     "check:branch": "node scripts/check-branch-name.js",
-    "check:syntax": "node --check main.js && node --check preload.js && node --check server.js && node --check public/app.js && node --check scripts/generate-icons.js && node --check scripts/check-node-version.js && node --check scripts/check-branch-name.js && node --check scripts/validate-release-tag.js && node --check scripts/validate-release-artifacts.js && node --check scripts/release-main.js && node --check scripts/release-main.test.js && sh -n scripts/publish-bitbucket-downloads.sh",
+    "check:syntax": "node --check main.js && node --check preload.js && node --check server.js && node --check src/app/mapa/mapa-editor.js && node --check scripts/generate-icons.js && node --check scripts/check-node-version.js && node --check scripts/check-branch-name.js && node --check scripts/validate-release-tag.js && node --check scripts/validate-release-artifacts.js && node --check scripts/release-main.js && node --check scripts/release-main.test.js && node --check scripts/i18n.test.js && node --check scripts/gtm-init.js && sh -n scripts/publish-bitbucket-downloads.sh",
     "check:release-tag": "node scripts/validate-release-tag.js",
     "check:release-artifacts": "node scripts/validate-release-artifacts.js",
     "release:main": "node scripts/release-main.js",
     "test:release": "node --test scripts/release-main.test.js",
+    "test:i18n": "node --test scripts/i18n.test.js",
     "dist:win": "npm run dist:win:x64",
-    "dist:win:x64": "npm run icons && electron-builder --win nsis --x64",
-    "dist:win:arm64": "npm run icons && electron-builder --win nsis --arm64",
-    "dist:linux": "npm run icons && electron-builder --linux AppImage deb",
-    "dist:linux:deb": "npm run icons && electron-builder --linux deb",
-    "dist:mac": "npm run icons && electron-builder --mac dmg zip",
-    "dist:mac:dmg": "npm run icons && electron-builder --mac dmg",
-    "dist": "npm run icons && electron-builder --win nsis --linux AppImage deb"
+    "dist:win:x64": "npm run icons && npm run build:installer && electron-builder --win nsis --x64",
+    "dist:win:arm64": "npm run icons && npm run build:installer && electron-builder --win nsis --arm64",
+    "dist:linux": "npm run icons && npm run build:installer && electron-builder --linux AppImage deb",
+    "dist:linux:deb": "npm run icons && npm run build:installer && electron-builder --linux deb",
+    "dist:mac": "npm run icons && npm run build:installer && electron-builder --mac dmg",
+    "dist": "npm run icons && npm run build:installer && electron-builder --win nsis --linux AppImage deb"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "dependencies": {
+    "@angular/common": "21.2.27",
+    "@angular/compiler": "21.2.27",
+    "@angular/core": "21.2.27",
+    "@angular/platform-browser": "21.2.27",
+    "@jsverse/transloco": "^8.4.0",
     "express": "^4.21.2",
+    "flag-icons": "^7.6.0",
     "leaflet": "1.9.4",
     "leaflet-draw": "^1.0.4",
-    "proj4": "2.11.0"
+    "proj4": "2.11.0",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1",
+    "zone.js": "~0.16.0"
   },
   "devDependencies": {
+    "@angular/build": "21.2.32",
+    "@angular/cli": "21.2.32",
+    "@angular/compiler-cli": "21.2.27",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "png2icons": "^2.0.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "typescript": "~5.9.3"
   },
   "build": {
     "appId": "com.geojsonmapeditor.app",
@@ -52,7 +68,7 @@
       "build/icons/png/512x512.png",
       "main.js",
       "preload.js",
-      "public/**/*",
+      "dist/geojson-map-editor/browser/**/*",
       "package.json"
     ],
     "directories": {
@@ -68,6 +84,7 @@
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
+      "identity": null,
       "icon": "build/icons/mac/icon.icns"
     },
     "linux": {

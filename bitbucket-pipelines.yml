@@ -13,9 +13,12 @@ pipelines:
           name: Validate pull request
           script:
             - npm run check:node
+            - npm ci
             - npm run check:branch
             - npm run check:syntax
+            - npm run build
             - npm run test:release
+            - npm run test:i18n
 
   branches:
     main:

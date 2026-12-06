@@ -1,0 +1,127 @@
+{
+  "app": {
+    "title": "GeoJSON Editor",
+    "description": "Visualize, edite e exporte ficheiros GeoJSON num mapa OpenStreetMap.",
+    "eyebrow": "FERRAMENTA GEOESPACIAL",
+    "introTitle": "O seu mapa, à sua maneira.",
+    "introDescription": "Visualize e ajuste geometrias GeoJSON directamente no mapa.",
+    "loadError": "Não foi possível carregar o editor do mapa."
+  },
+  "language": {
+    "select": "Seleccionar idioma"
+  },
+  "upload": {
+    "title": "Abrir um ficheiro",
+    "description": "Seleccione um ficheiro GeoJSON ou desenhe directamente no mapa.",
+    "chooseFile": "Escolher ficheiro",
+    "noFile": "Nenhum ficheiro seleccionado",
+    "newMap": "novo-mapa.geojson"
+  },
+  "crs": {
+    "sectionTitle": "Referência do mapa",
+    "sectionDescription": "Utilize o menu de acções no mapa para editar os polígonos.",
+    "coordinateSystem": "Sistema de coordenadas",
+    "waiting": "À espera de um ficheiro",
+    "crs84": "OGC:CRS84 (WGS 84)",
+    "wgs84": "EPSG:4326 (WGS 84)",
+    "webMercator": "EPSG:{{code}} (Web Mercator)",
+    "utm": "EPSG:{{code}} (UTM zona {{zone}}{{hemisphere}})",
+    "north": "N",
+    "south": "S"
+  },
+  "features": {
+    "sectionTitle": "Dados do ficheiro",
+    "noneLoaded": "Nenhum polígono carregado",
+    "emptyInitial": "Os polígonos aparecerão aqui depois de abrir um ficheiro.",
+    "emptyFile": "Este ficheiro não contém polígonos.",
+    "countOne": "{{count}} polígono carregado",
+    "countMany": "{{count}} polígonos carregados",
+    "polygonNumber": "Polígono {{number}}",
+    "more": "E mais {{count}} polígonos.",
+    "noGeometry": "Sem geometria",
+    "newPolygon": "Novo polígono",
+    "geometry": {
+      "Point": "Ponto",
+      "MultiPoint": "MultiPonto",
+      "LineString": "Linha",
+      "MultiLineString": "MultiLinha",
+      "Polygon": "Polígono",
+      "MultiPolygon": "MultiPolígono",
+      "GeometryCollection": "Colecção de geometrias"
+    }
+  },
+  "status": {
+    "initial": "Desenhe um polígono no mapa ou carregue um GeoJSON.",
+    "selected": "Polígono seleccionado. Utilize o botão de eliminar no controlo do mapa.",
+    "centered": "Polígono centrado no mapa.",
+    "drawingStarted": "Desenho iniciado. Clique no mapa para adicionar vértices.",
+    "drawNeedsThree": "Adicione pelo menos três pontos antes de fechar o polígono.",
+    "drawNeedsThreeToFinish": "Adicione pelo menos três pontos antes de concluir.",
+    "polygonCreated": "Novo polígono criado. Exporte o GeoJSON para o guardar.",
+    "drawingCanceled": "Desenho cancelado.",
+    "polygonDeleted": "Polígono eliminado. Exporte o GeoJSON para guardar a alteração.",
+    "polygonMoved": "Polígono movido. Exporte o ficheiro para guardar a nova posição.",
+    "vertexUpdated": "Vértice actualizado. Exporte o ficheiro para guardar as alterações.",
+    "fileLoaded": "Ficheiro carregado. Escolha uma acção para editar os polígonos.",
+    "exportCanceled": "Exportação cancelada.",
+    "saved": "GeoJSON guardado com as coordenadas actualizadas.",
+    "exported": "GeoJSON exportado com as coordenadas actualizadas.",
+    "editEnabled": "Edição activada. Seleccione um polígono ou arraste os vértices.",
+    "editDisabled": "Edição desactivada.",
+    "moveEnabled": "Movimento activado. Arraste o polígono para ajustar a posição.",
+    "moveDisabled": "Movimento do polígono desactivado."
+  },
+  "export": {
+    "button": "Exportar GeoJSON",
+    "dialogTitle": "Guardar GeoJSON",
+    "editedSuffix": "editado"
+  },
+  "map": {
+    "panelLabel": "Mapa OpenStreetMap",
+    "title": "VISUALIZAÇÃO DO MAPA",
+    "hintInitial": "Utilize + no controlo do mapa para desenhar ou carregue um GeoJSON.",
+    "interactiveLabel": "Mapa interactivo",
+    "polygonLegend": "Polígonos GeoJSON",
+    "vertexLegend": "Vértice editável",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "centerPolygon": "Centrar polígonos",
+    "drawPolygon": "Desenhar polígono",
+    "deletePolygon": "Eliminar polígono seleccionado",
+    "actions": {
+      "open": "Abrir acções do polígono",
+      "close": "Fechar acções do polígono",
+      "title": "Acções do polígono"
+    },
+    "editEnable": "Activar edição",
+    "editDisable": "Desactivar edição",
+    "moveEnable": "Activar movimento do polígono",
+    "moveDisable": "Desactivar movimento do polígono",
+    "drawHint": "Adicione pelo menos três pontos e clique no primeiro para fechar.",
+    "finishDrawing": "Concluir desenho",
+    "cancelDrawing": "Cancelar desenho",
+    "hintDrawing": "Clique no mapa para desenhar o novo polígono.",
+    "hintMoving": "Arraste o polígono para o mover sem alterar a forma.",
+    "hintEditing": "Clique para seleccionar ou arraste os vértices para editar.",
+    "hintNoPolygon": "Sem polígonos. Utilize + no controlo do mapa para desenhar.",
+    "hintDelete": "Seleccione um polígono e utilize o caixote do lixo no mapa para o eliminar.",
+    "hintDraw": "Utilize + no controlo do mapa para desenhar um polígono.",
+    "vertexTitle": "Arraste para mover este vértice"
+  },
+  "errors": {
+    "unknownType": "desconhecido",
+    "invalidUtmZone": "Zona UTM inválida no CRS {{crs}}.",
+    "unsupportedCrs": "CRS não suportado: {{crs}}. Utilize EPSG:4326, EPSG:3857 ou UTM WGS 84 (EPSG:326xx/327xx).",
+    "invalidCoordinate": "O GeoJSON contém uma coordenada inválida.",
+    "coordinateConversion": "Não foi possível converter uma coordenada para o mapa.",
+    "invalidGeometry": "O GeoJSON contém uma geometria inválida.",
+    "invalidGeometryType": "Tipo de geometria inválido: {{type}}.",
+    "unsupportedGeometryType": "Tipo de geometria não suportado: {{type}}.",
+    "invalidGeoJson": "O ficheiro tem de ser um GeoJSON do tipo FeatureCollection.",
+    "invalidFeature": "O item {{number}} não está num formato GeoJSON válido.",
+    "invalidJson": "O ficheiro seleccionado não contém JSON válido.",
+    "openFile": "Não foi possível abrir o ficheiro seleccionado.",
+    "export": "Falha ao exportar o GeoJSON.",
+    "unexpected": "Ocorreu um erro inesperado."
+  }
+}

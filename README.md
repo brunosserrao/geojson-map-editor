@@ -6,10 +6,14 @@ Aplicação local para visualizar, editar e exportar arquivos GeoJSON sobre o ma
 
 ```sh
 npm install
-npm run start:web
+npm start
 ```
 
-Abra <http://localhost:3000>.
+Abra <http://localhost:4200>.
+
+Para testar a versão compilada servida pelo Express, execute `npm run start:web` e abra <http://localhost:3000>.
+
+O shell Angular fica no `AppComponent`, em `src/app/`; a interface e a inicialização do mapa ficam no `MapaComponent`, em `src/app/mapa/`.
 
 ## Executar como aplicativo desktop
 
@@ -17,10 +21,16 @@ Instale Node.js 22.12 ou superior e as dependências:
 
 ```sh
 npm install
-npm start
+npm run start:electron
 ```
 
 O Electron abre a interface local em uma janela desktop. O mapa OpenStreetMap ainda precisa de conexão com a internet.
+
+## Idiomas
+
+A interface está disponível em inglês, português de Angola, português do Brasil, português de Portugal e francês. Na primeira abertura, o idioma segue a configuração do sistema operacional; se não houver uma tradução correspondente, o inglês é usado. A seleção manual fica guardada neste dispositivo.
+
+As traduções usam Transloco no aplicativo Angular. Para compilar a interface, execute `npm run build`; os comandos `npm run start:web` e `npm run start:electron` também compilam a interface, sem incluir rastreamento.
 
 ## Gerar pacotes
 
@@ -34,7 +44,11 @@ npm run dist:linux
 npm run dist:mac
 ```
 
-No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; o macOS gera `.dmg` e `.zip`. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
+No Windows, `dist:win:x64` e `dist:win:arm64` geram instaladores NSIS para x64 e ARM64; o instalador permite escolher o diretório de instalação. `dist:win` continua sendo um atalho para x64. O Linux gera pacotes AppImage e deb; `dist:mac` gera apenas um `.dmg` para macOS. Os arquivos são gravados em `release/`. Gere cada pacote no sistema operacional correspondente.
+
+Somente os builds usados para gerar instaladores incluem o Google Tag Manager (`GTM-N6T7DVJ8`). O rastreamento é carregado quando o aplicativo instalado é executado com acesso à internet; os builds web e de desenvolvimento não o carregam. As tags do Google Analytics devem estar configuradas nesse container do Tag Manager.
+
+Os builds macOS são gerados sem assinatura nem notarização. O macOS poderá exibir avisos ou exigir autorização manual para abrir o aplicativo. Para distribuir o aplicativo com confiança ao Gatekeeper, será necessário usar um certificado **Developer ID Application** e notarizar o app.
 
 ## Releases pelo Bitbucket
 
@@ -55,7 +69,7 @@ Configure no Bitbucket:
 
 Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. A tag dispara a validação de versão e de ancestralidade do commit; a pipeline não gera instaladores nem publica arquivos em **Downloads** do Bitbucket. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/`.
 
-As variáveis `BITBUCKET_DOWNLOADS_TOKEN` não são necessárias e podem ser removidas. `BITBUCKET_REPO_FULL_NAME` é fornecida pelo Bitbucket. Os instaladores gerados manualmente não são assinados nem notarizados, então os sistemas operacionais podem exibir avisos ao instalar.
+As variáveis `BITBUCKET_DOWNLOADS_TOKEN` não são necessárias e podem ser removidas. `BITBUCKET_REPO_FULL_NAME` é fornecida pelo Bitbucket. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar.
 
 ## Usar
 
