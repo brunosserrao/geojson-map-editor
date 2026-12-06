@@ -50,6 +50,18 @@ Somente os builds usados para gerar instaladores incluem o Google Tag Manager (`
 
 Os builds macOS são gerados sem assinatura nem notarização. O macOS poderá exibir avisos ou exigir autorização manual para abrir o aplicativo. Para distribuir o aplicativo com confiança ao Gatekeeper, será necessário usar um certificado **Developer ID Application** e notarizar o app.
 
+### Publicar instaladores via Git LFS
+
+O plano Free do Bitbucket não permite usar os **Downloads** do repositório (a API responde 402 exigindo plano pago), então os instaladores são distribuídos pelo próprio repositório via **Git LFS**:
+
+```sh
+npm run publish:installers
+```
+
+O script comita os instaladores de `release/` (`.exe`, `.dmg`, `.AppImage` e `.deb`, rastreados por `.gitattributes`) e os envia à branch atual do `origin`, usando as credenciais git normais (não precisa de token). Passe caminhos específicos como argumentos (`npm run publish:installers "release/arquivo.dmg"`) para publicar apenas alguns arquivos. Requer [git-lfs](https://git-lfs.com/) instalado (`brew install git-lfs`).
+
+**Cota:** o plano Free inclui 1 GB de armazenamento LFS — o suficiente para cerca de duas releases. Objetos de instaladores antigos continuam ocupando a cota mesmo após novos commits; para liberar espaço, apague os arquivos das versões antigas em **Repository settings → Git Large File Storage** do repositório no Bitbucket.
+
 ## Releases pelo Bitbucket
 
 Use branches com nomes em minúsculas e hífens para que a pipeline escolha o incremento:
@@ -69,7 +81,7 @@ Cada linha de versão major tem uma branch de suporte `support/vN.x`, criada a p
 1. Criar `hotfix/<slug>` a partir de `support/vN.x`.
 2. Abrir PR de `hotfix/<slug>` para `support/vN.x` (a pipeline valida nome e sintaxe).
 3. Na `support/vN.x`, atualizar `package.json` e `package-lock.json` com o incremento PATCH e criar o commit de release.
-4. Publicar a tag `vN.x.y` no commit de release. A pipeline aceita tags cujo commit está em `main` **ou** em qualquer `support/vN.x`, valida a versão e publica os instaladores em **Downloads**.
+4. Publicar a tag `vN.x.y` no commit de release. A pipeline aceita tags cujo commit está em `main` **ou** em qualquer `support/vN.x` e valida a versão. Os instaladores são publicados em **Downloads** localmente com `npm run publish:downloads`, após gerados.
 
 A branch de suporte nunca recebe código de versões mais novas; as histórias de `main` e de `support/vN.x` permanecem divergentes. Para criar suporte a uma nova versão futura (3.x, 4.x...), basta criar `support/vN.x` a partir da tag estável correspondente — nenhuma mudança adicional na pipeline é necessária.
 
@@ -80,9 +92,9 @@ Configure no Bitbucket:
 - a variável de repositório segura `BITBUCKET_RELEASE_TOKEN`, com um repository access token que tenha permissão de escrita;
 - permissão para esse token enviar o commit de release à `main` e criar tags `v*` (a pipeline precisa dessa exceção às restrições de push direto).
 
-Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. A tag dispara a validação de versão e de ancestralidade do commit; a pipeline não gera instaladores nem publica arquivos em **Downloads** do Bitbucket. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/`.
+Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. A tag dispara a validação de versão e de ancestralidade do commit; a pipeline não gera instaladores nem os publica. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/` e são publicados via **Git LFS** com `npm run publish:installers` (seção **Publicar instaladores via Git LFS**).
 
-As variáveis `BITBUCKET_DOWNLOADS_TOKEN` não são necessárias e podem ser removidas. `BITBUCKET_REPO_FULL_NAME` é fornecida pelo Bitbucket. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar.
+Variáveis de repositório antigas com nome `BITBUCKET_DOWNLOADS_TOKEN` não são usadas e podem ser removidas — a publicação via LFS usa apenas as credenciais git locais. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar.
 
 ## Usar
 
