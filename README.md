@@ -52,6 +52,8 @@ Os builds macOS são gerados sem assinatura nem notarização. O macOS poderá e
 
 ## Releases no GitHub
 
+As tags `v1.0.0`–`v2.0.0` foram publicadas antes da migração para o GitHub e não têm instaladores anexados; a partir de `v2.1.0` os binários são gerados e anexados automaticamente à Release correspondente.
+
 Use branches com nomes em minúsculas e hífens para que o workflow escolha o incremento:
 
 - `feature/<slug>` para mudanças que pedem incremento MINOR.
