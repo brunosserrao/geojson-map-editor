@@ -80,7 +80,7 @@ Configure no GitHub:
 - **merge strategy apenas merge commit** (desative squash e rebase merging), para que o workflow identifique a branch de origem pelo assunto do merge;
 - ruleset em `main` exigindo PR e o status check `validate` do workflow de validação, com merge apenas por merge commit.
 
-O workflow de release publica o commit de bump pela própria plataforma — cria a branch `release/vX.Y.Z` com o bump, abre um PR, faz o merge e envia a tag — usando apenas o `GITHUB_TOKEN` embutido (nenhum secret é necessário). O gate da `main` é PR obrigatório + merge commit; o check `validate` roda em todos os PRs, mas não é pré-requisito de merge: o GitHub exige aprovação manual para workflows disparados em PRs criados pelo próprio Actions app, o que travaria o PR do release.
+O workflow de release publica o commit de bump pela própria plataforma — cria a branch `release/vX.Y.Z` com o bump, abre um PR, faz o merge e envia a tag — usando apenas o `GITHUB_TOKEN` embutido (nenhum secret é necessário). O gate da `main` é PR obrigatório + merge commit; o check `validate` roda nos PRs humanos, mas não é pré-requisito de merge: o GitHub exige aprovação manual para workflows disparados em PRs criados pelo próprio Actions app, o que travaria o PR do release.
 
 Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar; a mesma nota vale para os binários gerados pelo Actions.
 

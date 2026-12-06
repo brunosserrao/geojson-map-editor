@@ -26,12 +26,12 @@
     "test:release": "node --test scripts/release-main.test.js",
     "test:i18n": "node --test scripts/i18n.test.js",
     "dist:win": "npm run dist:win:x64",
-    "dist:win:x64": "npm run icons && npm run build:installer && electron-builder --win nsis --x64",
-    "dist:win:arm64": "npm run icons && npm run build:installer && electron-builder --win nsis --arm64",
-    "dist:linux": "npm run icons && npm run build:installer && electron-builder --linux AppImage deb",
-    "dist:linux:deb": "npm run icons && npm run build:installer && electron-builder --linux deb",
-    "dist:mac": "npm run icons && npm run build:installer && electron-builder --mac dmg",
-    "dist": "npm run icons && npm run build:installer && electron-builder --win nsis --linux AppImage deb"
+    "dist:win:x64": "npm run icons && npm run build:installer && electron-builder --win nsis --x64 --publish never",
+    "dist:win:arm64": "npm run icons && npm run build:installer && electron-builder --win nsis --arm64 --publish never",
+    "dist:linux": "npm run icons && npm run build:installer && electron-builder --linux AppImage deb --publish never",
+    "dist:linux:deb": "npm run icons && npm run build:installer && electron-builder --linux deb --publish never",
+    "dist:mac": "npm run icons && npm run build:installer && electron-builder --mac dmg --publish never",
+    "dist": "npm run icons && npm run build:installer && electron-builder --win nsis --linux AppImage deb --publish never"
   },
   "engines": {
     "node": ">=22.12.0"
