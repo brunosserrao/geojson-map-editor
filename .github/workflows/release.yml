@@ -33,16 +33,27 @@ jobs:
           # branch com o bump, PR, check validate, merge e tag.
           TAG="${{ steps.tag.outputs.tag }}"
           BRANCH="release/${TAG#v}"
-          # -f: uma execução anterior bem-sucedida no push pode ter deixado a
-          # branch sem PR aberto, bloqueando o novo push como non-fast-forward.
+          # -f: uma execução anterior pode ter deixado a branch sem PR aberto,
+          # bloqueando o novo push como non-fast-forward.
           git push -f origin "HEAD:${BRANCH}"
-          PR=$(gh pr create \
-            --head "$BRANCH" \
-            --base main \
-            --title "chore: release $TAG" \
-            --body "Release automática $TAG (commit de bump de versão gerado pelo workflow).")
-          NUMBER=$(printf '%s' "$PR" | grep -oE '[0-9]+$')
-          gh pr checks "$NUMBER" --watch --required --interval 10
+          # Reexecuções reencontram o PR criado anteriormente.
+          NUMBER=$(gh pr list --head "$BRANCH" --base main --json number --jq '.[0].number')
+          if [ -z "$NUMBER" ] || [ "$NUMBER" = "null" ]; then
+            PR=$(gh pr create \
+              --head "$BRANCH" \
+              --base main \
+              --title "chore: release $TAG" \
+              --body "Release automática $TAG (commit de bump de versão gerado pelo workflow).")
+            NUMBER=$(printf '%s' "$PR" | grep -oE '[0-9]+$')
+          fi
+          # O validate leva alguns segundos para aparecer no PR novo; sem esta
+          # espera, gh pr checks --required falha com "no checks reported".
+          for _ in $(seq 1 60); do
+            COUNT=$(gh pr view "$NUMBER" --json statusCheckRollup --jq '.statusCheckRollup | length')
+            [ "$COUNT" -gt 0 ] && break
+            sleep 5
+          done
+          gh pr checks "$NUMBER" --watch --interval 10
           gh pr merge "$NUMBER" --merge
           git push origin "refs/tags/$TAG"
           gh release create "$TAG" --title "$TAG" --generate-notes
