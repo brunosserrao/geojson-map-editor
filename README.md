@@ -11,8 +11,6 @@ npm start
 
 Abra <http://localhost:4200>.
 
-Para testar a versão compilada servida pelo Express, execute `npm run start:web` e abra <http://localhost:3000>.
-
 O shell Angular fica no `AppComponent`, em `src/app/`; a interface e a inicialização do mapa ficam no `MapaComponent`, em `src/app/mapa/`.
 
 ## Executar como aplicativo desktop
@@ -30,7 +28,7 @@ O Electron abre a interface local em uma janela desktop. O mapa OpenStreetMap ai
 
 A interface está disponível em inglês, português de Angola, português do Brasil, português de Portugal e francês. Na primeira abertura, o idioma segue a configuração do sistema operacional; se não houver uma tradução correspondente, o inglês é usado. A seleção manual fica guardada neste dispositivo.
 
-As traduções usam Transloco no aplicativo Angular. Para compilar a interface, execute `npm run build`; os comandos `npm run start:web` e `npm run start:electron` também compilam a interface, sem incluir rastreamento.
+As traduções usam Transloco no aplicativo Angular. Para compilar a interface, execute `npm run build`; o comando `npm run start:electron` também a compila, sem incluir rastreamento.
 
 ## Gerar pacotes
 
