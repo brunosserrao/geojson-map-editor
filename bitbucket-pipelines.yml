@@ -42,4 +42,17 @@ pipelines:
             - npm run check:node
             - npm run check:release-tag
             - git fetch origin main
-            - git merge-base --is-ancestor "$BITBUCKET_COMMIT" origin/main || { echo "Release tag must point to a commit merged into main." >&2; exit 1; }
+            - git fetch origin '+refs/heads/support/*:refs/remotes/origin/support/*'
+            - |
+              if git merge-base --is-ancestor "$BITBUCKET_COMMIT" origin/main; then
+                echo "Tag aceita: commit presente em origin/main."
+                exit 0
+              fi
+              for support in $(git branch -r | grep 'origin/support/' || true); do
+                if git merge-base --is-ancestor "$BITBUCKET_COMMIT" "$support"; then
+                  echo "Tag aceita: commit presente em $support."
+                  exit 0
+                fi
+              done
+              echo "Release tag must point to a commit merged into main or a support/vN.x branch." >&2
+              exit 1

@@ -57,8 +57,21 @@ Use branches com nomes em minúsculas e hífens para que a pipeline escolha o in
 - `feature/<slug>` para mudanças que pedem incremento MINOR.
 - `bugfix/<slug>` para correções que pedem incremento PATCH.
 - `breaking/<slug>` para mudanças incompatíveis que pedem incremento MAJOR.
+- `support/vN.x` para branches de manutenção de versões antigas (ex.: `support/v1.x`).
+- `hotfix/<slug>` para correções pontuais em uma linha de suporte; pedem incremento PATCH.
 
 Depois que um PR for aprovado e mesclado em `main`, a pipeline atualiza `package.json` e `package-lock.json`, cria um commit de release e publica a tag Git `vX.Y.Z`. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e a pipeline apenas cria a tag.
+
+### Manutenção de versões antigas (hotfix)
+
+Cada linha de versão major tem uma branch de suporte `support/vN.x`, criada a partir da última tag estável dessa linha (ex.: `support/v1.x` a partir de `v1.1.0`). O fluxo de correção em versão antiga é:
+
+1. Criar `hotfix/<slug>` a partir de `support/vN.x`.
+2. Abrir PR de `hotfix/<slug>` para `support/vN.x` (a pipeline valida nome e sintaxe).
+3. Na `support/vN.x`, atualizar `package.json` e `package-lock.json` com o incremento PATCH e criar o commit de release.
+4. Publicar a tag `vN.x.y` no commit de release. A pipeline aceita tags cujo commit está em `main` **ou** em qualquer `support/vN.x`, valida a versão e publica os instaladores em **Downloads**.
+
+A branch de suporte nunca recebe código de versões mais novas; as histórias de `main` e de `support/vN.x` permanecem divergentes. Para criar suporte a uma nova versão futura (3.x, 4.x...), basta criar `support/vN.x` a partir da tag estável correspondente — nenhuma mudança adicional na pipeline é necessária.
 
 Configure no Bitbucket:
 
