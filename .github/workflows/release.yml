@@ -3,6 +3,7 @@ name: Release merged pull request
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,12 +28,21 @@ jobs:
       - if: steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           # O ruleset da main exige PR e não concede bypass a pushes autenticados
           # por token; por isso o commit de release entra pela própria plataforma:
           # branch com o bump, PR, check validate, merge e tag.
+          if [ -z "${RELEASE_TOKEN:-}" ]; then
+            echo "Configure o secret RELEASE_TOKEN (PAT clássico com escopo repo)." >&2
+            exit 1
+          fi
           TAG="${{ steps.tag.outputs.tag }}"
           BRANCH="release/${TAG#v}"
+          # A branch bot é enviada com o PAT do usuário: pushes feitos com
+          # GITHUB_TOKEN não disparam workflows, e o PR do release precisaria
+          # do check validate para poder ser mergeado.
+          git remote set-url origin "https://x-access-token:${RELEASE_TOKEN}@github.com/${{ github.repository }}.git"
           # -f: uma execução anterior pode ter deixado a branch sem PR aberto,
           # bloqueando o novo push como non-fast-forward.
           git push -f origin "HEAD:${BRANCH}"
