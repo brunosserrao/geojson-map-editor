@@ -80,6 +80,7 @@
       "icon": "build/icons/win/icon.ico"
     },
     "nsis": {
+      "artifactName": "${productName} Setup Windows ${version} ${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
