@@ -24,7 +24,15 @@ jobs:
       - if: steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "Configure o secret RELEASE_TOKEN (PAT fine-grained com Contents: read/write neste repo)." >&2
+            exit 1
+          fi
+          # O ruleset da main exige PR; o bypass vale para o dono da conta,
+          # então o push do release usa o PAT pessoal, não o GITHUB_TOKEN.
+          git remote set-url origin "https://x-access-token:${RELEASE_TOKEN}@github.com/${{ github.repository }}.git"
           git push origin HEAD:main
           git push origin "refs/tags/${{ steps.tag.outputs.tag }}"
           gh release create "${{ steps.tag.outputs.tag }}" \

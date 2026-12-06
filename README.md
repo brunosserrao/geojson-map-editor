@@ -76,9 +76,9 @@ A branch de suporte nunca recebe código de versões mais novas; as histórias d
 Configure no GitHub:
 
 - **merge strategy apenas merge commit** (desative squash e rebase merging), para que o workflow identifique a branch de origem pelo assunto do merge;
-- ruleset em `main` exigindo PR aprovado e o status check `validate` do workflow de validação;
-- **GitHub Actions como bypass actor** do ruleset, para que o workflow de release possa enviar o commit de release e a tag;
-- nada além do `GITHUB_TOKEN` embutido é necessário (repositório público tem minutos ilimitados).
+- ruleset em `main` exigindo PR e o status check `validate` do workflow de validação, com merge apenas por merge commit;
+- o dono da conta como *bypass actor* do ruleset (em repositório pessoal a integração GitHub Actions não pode ser bypass actor);
+- o secret `RELEASE_TOKEN`, com um PAT fine-grained (Contents: read/write neste repositório), usado pelo workflow de release para enviar o commit de release e a tag à `main` protegida.
 
 Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar; a mesma nota vale para os binários gerados pelo Actions.
 
