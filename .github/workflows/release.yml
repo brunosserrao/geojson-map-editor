@@ -10,6 +10,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
@@ -30,7 +33,9 @@ jobs:
           # branch com o bump, PR, check validate, merge e tag.
           TAG="${{ steps.tag.outputs.tag }}"
           BRANCH="release/${TAG#v}"
-          git push origin "HEAD:${BRANCH}"
+          # -f: uma execução anterior bem-sucedida no push pode ter deixado a
+          # branch sem PR aberto, bloqueando o novo push como non-fast-forward.
+          git push -f origin "HEAD:${BRANCH}"
           PR=$(gh pr create \
             --head "$BRANCH" \
             --base main \
