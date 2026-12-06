@@ -73,7 +73,10 @@ function main() {
 
   const tag = `v${version}`;
   if (runGit(["tag", "--list", tag])) {
-    throw new Error(`A tag ${tag} já existe.`);
+    // Estado estável do fluxo de release por PR-bot: o merge da branch
+    // release/vX.Y.Z reencontra a tag que o próprio workflow já publicou.
+    console.error(`A tag ${tag} já existe; nenhuma ação necessária.`);
+    return;
   }
 
   if (!releaseBranch) {

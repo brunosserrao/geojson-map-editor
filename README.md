@@ -62,7 +62,7 @@ Use branches com nomes em minúsculas e hífens para que o workflow escolha o in
 - `support/vN.x` para branches de manutenção de versões antigas (ex.: `support/v1.x`).
 - `hotfix/<slug>` para correções pontuais em uma linha de suporte; pedem incremento PATCH.
 
-Depois que um PR for aprovado e mesclado em `main` com **merge commit**, o workflow de release atualiza `package.json` e `package-lock.json`, cria um commit de release e publica a tag Git `vX.Y.Z`. A tag dispara o build multiplataforma, que compila os instaladores e os anexa à GitHub Release criada para a versão. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e o workflow apenas cria a tag.
+Depois que um PR for aprovado e mesclado em `main` com **merge commit**, o workflow de release atualiza `package.json` e `package-lock.json`, cria um commit de release (publicado pela plataforma em um PR próprio `release/vX.Y.Z`) e publica a tag Git `vX.Y.Z`. A tag dispara o build multiplataforma, que compila os instaladores e os anexa à GitHub Release criada para a versão. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e o workflow apenas cria a tag.
 
 ### Manutenção de versões antigas (hotfix)
 
@@ -78,9 +78,9 @@ A branch de suporte nunca recebe código de versões mais novas; as histórias d
 Configure no GitHub:
 
 - **merge strategy apenas merge commit** (desative squash e rebase merging), para que o workflow identifique a branch de origem pelo assunto do merge;
-- ruleset em `main` exigindo PR e o status check `validate` do workflow de validação, com merge apenas por merge commit;
-- o dono da conta como *bypass actor* do ruleset (em repositório pessoal a integração GitHub Actions não pode ser bypass actor);
-- o secret `RELEASE_TOKEN`, com um PAT fine-grained (Contents: read/write neste repositório), usado pelo workflow de release para enviar o commit de release e a tag à `main` protegida.
+- ruleset em `main` exigindo PR e o status check `validate` do workflow de validação, com merge apenas por merge commit.
+
+Nenhum secret é necessário: como o GitHub não concede bypass de regras a pushes autenticados por token (PAT fine-grained ou clássico), o workflow de release publica o commit de bump pela própria plataforma — cria a branch `release/vX.Y.Z`, abre um PR, aguarda o check `validate`, faz o merge e envia a tag, tudo com o `GITHUB_TOKEN` embutido.
 
 Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar; a mesma nota vale para os binários gerados pelo Actions.
 
