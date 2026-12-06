@@ -1,0 +1,122 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="./assets/brand-icon.png" alt="">
+      </div>
+      <div>
+        <p class="eyebrow">{{ "app.eyebrow" | transloco }}</p>
+        <h1>{{ "app.title" | transloco }}</h1>
+      </div>
+      <div class="language-picker" (click)="$event.stopPropagation()">
+        <button
+          id="language-picker-trigger"
+          class="language-picker-trigger"
+          type="button"
+          [attr.aria-label]="'language.select' | transloco"
+          [attr.aria-expanded]="languageMenuOpen"
+          (click)="toggleLanguageMenu()"
+          (keydown.escape)="closeLanguageMenu()"
+        >
+          <span [class]="'fi fi-' + activeFlag" aria-hidden="true"></span>
+          <span class="language-picker-current">{{ currentLanguageLabel }}</span>
+          <span class="language-picker-caret" aria-hidden="true"></span>
+        </button>
+        @if (languageMenuOpen) {
+          <div class="language-options">
+            @for (language of languageOptions; track language.code) {
+              <button
+                class="language-option"
+                [class.is-active]="currentLanguage === language.code"
+                [attr.aria-pressed]="currentLanguage === language.code"
+                type="button"
+                (click)="changeLanguage(language.code)"
+              >
+                {{ language.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <section class="intro">
+      <h2>{{ "app.introTitle" | transloco }}</h2>
+      <p>{{ "app.introDescription" | transloco }}</p>
+    </section>
+
+    <section class="upload-card" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="upload-title">{{ "upload.title" | transloco }}</h2>
+          <p>{{ "upload.description" | transloco }}</p>
+        </div>
+      </div>
+      <label class="upload-button" for="file-input">
+        <span aria-hidden="true">↑</span>
+        {{ "upload.chooseFile" | transloco }}
+      </label>
+      <input id="file-input" type="file" accept=".json,.geojson,application/geo+json,application/json">
+      <p id="file-name" class="file-name">{{ "upload.noFile" | transloco }}</p>
+    </section>
+
+    <section class="edit-card" aria-labelledby="crs-title">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2 id="crs-title">{{ "crs.sectionTitle" | transloco }}</h2>
+          <p>{{ "crs.sectionDescription" | transloco }}</p>
+        </div>
+      </div>
+      <div class="crs-row">
+        <span class="crs-icon" aria-hidden="true">◎</span>
+        <div>
+          <span class="meta-label">{{ "crs.coordinateSystem" | transloco }}</span>
+          <strong id="crs-label">{{ "crs.waiting" | transloco }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="details-card" aria-labelledby="details-title">
+      <div class="section-heading">
+        <span class="step-number">03</span>
+        <div>
+          <h2 id="details-title">{{ "features.sectionTitle" | transloco }}</h2>
+          <p id="feature-count">{{ "features.noneLoaded" | transloco }}</p>
+        </div>
+      </div>
+      <div id="feature-list" class="feature-list">
+        <p class="empty-state">{{ "features.emptyInitial" | transloco }}</p>
+      </div>
+    </section>
+
+    <div class="sidebar-footer">
+      <p id="status-message" role="status" aria-live="polite">{{ "status.initial" | transloco }}</p>
+      <button id="export-button" class="export-button" type="button" disabled>
+        {{ "export.button" | transloco }}
+        <span aria-hidden="true">↓</span>
+      </button>
+      @if (appLoadFailed) {
+        <p class="load-error" role="alert">{{ "app.loadError" | transloco }}</p>
+      }
+    </div>
+  </aside>
+
+  <section class="map-panel" [attr.aria-label]="'map.panelLabel' | transloco">
+    <div class="map-toolbar">
+      <div class="map-title">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{{ "map.title" | transloco }}</span>
+      </div>
+      <p id="map-hint">{{ "map.hintInitial" | transloco }}</p>
+    </div>
+    <div id="map" role="application" [attr.aria-label]="'map.interactiveLabel' | transloco"></div>
+    <div class="map-legend">
+      <span class="legend-shape" aria-hidden="true"></span>
+      <span>{{ "map.polygonLegend" | transloco }}</span>
+      <span class="legend-vertex" aria-hidden="true"></span>
+      <span>{{ "map.vertexLegend" | transloco }}</span>
+    </div>
+  </section>
+</main>

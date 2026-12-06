@@ -1,0 +1,127 @@
+{
+  "app": {
+    "title": "GeoJSON Editor",
+    "description": "Visualize, edit, and export GeoJSON files on an OpenStreetMap.",
+    "eyebrow": "GEOSPATIAL TOOL",
+    "introTitle": "Your map, your way.",
+    "introDescription": "View and adjust GeoJSON geometries directly on the map.",
+    "loadError": "The map editor could not be loaded."
+  },
+  "language": {
+    "select": "Select language"
+  },
+  "upload": {
+    "title": "Open a file",
+    "description": "Choose a GeoJSON file or draw directly on the map.",
+    "chooseFile": "Choose file",
+    "noFile": "No file selected",
+    "newMap": "new-map.geojson"
+  },
+  "crs": {
+    "sectionTitle": "Map reference",
+    "sectionDescription": "Use the map actions menu to edit polygons.",
+    "coordinateSystem": "Coordinate reference system",
+    "waiting": "Waiting for a file",
+    "crs84": "OGC:CRS84 (WGS 84)",
+    "wgs84": "EPSG:4326 (WGS 84)",
+    "webMercator": "EPSG:{{code}} (Web Mercator)",
+    "utm": "EPSG:{{code}} (UTM zone {{zone}}{{hemisphere}})",
+    "north": "N",
+    "south": "S"
+  },
+  "features": {
+    "sectionTitle": "File data",
+    "noneLoaded": "No polygons loaded",
+    "emptyInitial": "Polygons will appear here after you open a file.",
+    "emptyFile": "This file contains no polygons.",
+    "countOne": "{{count}} polygon loaded",
+    "countMany": "{{count}} polygons loaded",
+    "polygonNumber": "Polygon {{number}}",
+    "more": "And {{count}} more polygons.",
+    "noGeometry": "No geometry",
+    "newPolygon": "New polygon",
+    "geometry": {
+      "Point": "Point",
+      "MultiPoint": "MultiPoint",
+      "LineString": "LineString",
+      "MultiLineString": "MultiLineString",
+      "Polygon": "Polygon",
+      "MultiPolygon": "MultiPolygon",
+      "GeometryCollection": "Geometry collection"
+    }
+  },
+  "status": {
+    "initial": "Draw a polygon on the map or open a GeoJSON file.",
+    "selected": "Polygon selected. Use the delete button on the map control.",
+    "centered": "Polygon centered on the map.",
+    "drawingStarted": "Drawing started. Click the map to add vertices.",
+    "drawNeedsThree": "Add at least three points before closing the polygon.",
+    "drawNeedsThreeToFinish": "Add at least three points before finishing.",
+    "polygonCreated": "New polygon created. Export the GeoJSON to save it.",
+    "drawingCanceled": "Drawing canceled.",
+    "polygonDeleted": "Polygon deleted. Export the GeoJSON to save the change.",
+    "polygonMoved": "Polygon moved. Export the file to save its new position.",
+    "vertexUpdated": "Vertex updated. Export the file to save the changes.",
+    "fileLoaded": "File loaded. Choose an action to edit the polygons.",
+    "exportCanceled": "Export canceled.",
+    "saved": "GeoJSON saved with updated coordinates.",
+    "exported": "GeoJSON exported with updated coordinates.",
+    "editEnabled": "Editing enabled. Select a polygon or drag its vertices.",
+    "editDisabled": "Editing disabled.",
+    "moveEnabled": "Move mode enabled. Drag a polygon to change its position.",
+    "moveDisabled": "Polygon move mode disabled."
+  },
+  "export": {
+    "button": "Export GeoJSON",
+    "dialogTitle": "Save GeoJSON",
+    "editedSuffix": "edited"
+  },
+  "map": {
+    "panelLabel": "OpenStreetMap",
+    "title": "MAP VIEW",
+    "hintInitial": "Use + on the map control to draw, or open a GeoJSON file.",
+    "interactiveLabel": "Interactive map",
+    "polygonLegend": "GeoJSON polygons",
+    "vertexLegend": "Editable vertex",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "centerPolygon": "Center polygons",
+    "drawPolygon": "Draw polygon",
+    "deletePolygon": "Delete selected polygon",
+    "actions": {
+      "open": "Open polygon actions",
+      "close": "Close polygon actions",
+      "title": "Polygon actions"
+    },
+    "editEnable": "Enable editing",
+    "editDisable": "Disable editing",
+    "moveEnable": "Enable polygon movement",
+    "moveDisable": "Disable polygon movement",
+    "drawHint": "Add at least three points, then click the first point to close the polygon.",
+    "finishDrawing": "Finish drawing",
+    "cancelDrawing": "Cancel drawing",
+    "hintDrawing": "Click the map to draw a new polygon.",
+    "hintMoving": "Drag a polygon to move it without changing its shape.",
+    "hintEditing": "Click to select a polygon or drag vertices to edit it.",
+    "hintNoPolygon": "No polygons. Use + on the map control to draw one.",
+    "hintDelete": "Select a polygon, then use the trash button on the map control to delete it.",
+    "hintDraw": "Use + on the map control to draw a polygon.",
+    "vertexTitle": "Drag to move this vertex"
+  },
+  "errors": {
+    "unknownType": "unknown",
+    "invalidUtmZone": "Invalid UTM zone in CRS {{crs}}.",
+    "unsupportedCrs": "Unsupported CRS: {{crs}}. Use EPSG:4326, EPSG:3857, or WGS 84 UTM (EPSG:326xx/327xx).",
+    "invalidCoordinate": "The GeoJSON contains an invalid coordinate.",
+    "coordinateConversion": "A coordinate could not be converted to the map.",
+    "invalidGeometry": "The GeoJSON contains an invalid geometry.",
+    "invalidGeometryType": "Invalid geometry type: {{type}}.",
+    "unsupportedGeometryType": "Unsupported geometry type: {{type}}.",
+    "invalidGeoJson": "The file must be a GeoJSON FeatureCollection.",
+    "invalidFeature": "Item {{number}} is not a valid GeoJSON feature.",
+    "invalidJson": "The selected file is not valid JSON.",
+    "openFile": "The selected file could not be opened.",
+    "export": "GeoJSON export failed.",
+    "unexpected": "An unexpected error occurred."
+  }
+}

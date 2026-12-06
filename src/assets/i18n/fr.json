@@ -1,0 +1,127 @@
+{
+  "app": {
+    "title": "GeoJSON Editor",
+    "description": "Visualisez, modifiez et exportez des fichiers GeoJSON sur une carte OpenStreetMap.",
+    "eyebrow": "OUTIL GÉOSPATIAL",
+    "introTitle": "Votre carte, à votre façon.",
+    "introDescription": "Visualisez et ajustez des géométries GeoJSON directement sur la carte.",
+    "loadError": "Impossible de charger l’éditeur de carte."
+  },
+  "language": {
+    "select": "Sélectionner la langue"
+  },
+  "upload": {
+    "title": "Ouvrir un fichier",
+    "description": "Choisissez un fichier GeoJSON ou dessinez directement sur la carte.",
+    "chooseFile": "Choisir un fichier",
+    "noFile": "Aucun fichier sélectionné",
+    "newMap": "nouvelle-carte.geojson"
+  },
+  "crs": {
+    "sectionTitle": "Référence de la carte",
+    "sectionDescription": "Utilisez le menu d’actions de la carte pour modifier les polygones.",
+    "coordinateSystem": "Système de coordonnées",
+    "waiting": "En attente d’un fichier",
+    "crs84": "OGC:CRS84 (WGS 84)",
+    "wgs84": "EPSG:4326 (WGS 84)",
+    "webMercator": "EPSG:{{code}} (Web Mercator)",
+    "utm": "EPSG:{{code}} (UTM zone {{zone}}{{hemisphere}})",
+    "north": "N",
+    "south": "S"
+  },
+  "features": {
+    "sectionTitle": "Données du fichier",
+    "noneLoaded": "Aucun polygone chargé",
+    "emptyInitial": "Les polygones apparaîtront ici après l’ouverture d’un fichier.",
+    "emptyFile": "Ce fichier ne contient aucun polygone.",
+    "countOne": "{{count}} polygone chargé",
+    "countMany": "{{count}} polygones chargés",
+    "polygonNumber": "Polygone {{number}}",
+    "more": "Et {{count}} autres polygones.",
+    "noGeometry": "Aucune géométrie",
+    "newPolygon": "Nouveau polygone",
+    "geometry": {
+      "Point": "Point",
+      "MultiPoint": "MultiPoint",
+      "LineString": "Ligne",
+      "MultiLineString": "MultiLigne",
+      "Polygon": "Polygone",
+      "MultiPolygon": "MultiPolygone",
+      "GeometryCollection": "Collection de géométries"
+    }
+  },
+  "status": {
+    "initial": "Dessinez un polygone sur la carte ou ouvrez un fichier GeoJSON.",
+    "selected": "Polygone sélectionné. Utilisez le bouton de suppression sur la carte.",
+    "centered": "Polygone centré sur la carte.",
+    "drawingStarted": "Dessin commencé. Cliquez sur la carte pour ajouter des sommets.",
+    "drawNeedsThree": "Ajoutez au moins trois points avant de fermer le polygone.",
+    "drawNeedsThreeToFinish": "Ajoutez au moins trois points avant de terminer.",
+    "polygonCreated": "Nouveau polygone créé. Exportez le GeoJSON pour l’enregistrer.",
+    "drawingCanceled": "Dessin annulé.",
+    "polygonDeleted": "Polygone supprimé. Exportez le GeoJSON pour enregistrer la modification.",
+    "polygonMoved": "Polygone déplacé. Exportez le fichier pour enregistrer sa nouvelle position.",
+    "vertexUpdated": "Sommet mis à jour. Exportez le fichier pour enregistrer les modifications.",
+    "fileLoaded": "Fichier chargé. Choisissez une action pour modifier les polygones.",
+    "exportCanceled": "Exportation annulée.",
+    "saved": "GeoJSON enregistré avec les coordonnées mises à jour.",
+    "exported": "GeoJSON exporté avec les coordonnées mises à jour.",
+    "editEnabled": "Modification activée. Sélectionnez un polygone ou déplacez ses sommets.",
+    "editDisabled": "Modification désactivée.",
+    "moveEnabled": "Déplacement activé. Faites glisser un polygone pour le déplacer.",
+    "moveDisabled": "Déplacement des polygones désactivé."
+  },
+  "export": {
+    "button": "Exporter le GeoJSON",
+    "dialogTitle": "Enregistrer le GeoJSON",
+    "editedSuffix": "modifié"
+  },
+  "map": {
+    "panelLabel": "Carte OpenStreetMap",
+    "title": "VUE DE LA CARTE",
+    "hintInitial": "Utilisez + sur la carte pour dessiner ou ouvrez un fichier GeoJSON.",
+    "interactiveLabel": "Carte interactive",
+    "polygonLegend": "Polygones GeoJSON",
+    "vertexLegend": "Sommet modifiable",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "centerPolygon": "Centrer les polygones",
+    "drawPolygon": "Dessiner un polygone",
+    "deletePolygon": "Supprimer le polygone sélectionné",
+    "actions": {
+      "open": "Ouvrir les actions du polygone",
+      "close": "Fermer les actions du polygone",
+      "title": "Actions du polygone"
+    },
+    "editEnable": "Activer la modification",
+    "editDisable": "Désactiver la modification",
+    "moveEnable": "Activer le déplacement du polygone",
+    "moveDisable": "Désactiver le déplacement du polygone",
+    "drawHint": "Ajoutez au moins trois points, puis cliquez sur le premier pour fermer.",
+    "finishDrawing": "Terminer le dessin",
+    "cancelDrawing": "Annuler le dessin",
+    "hintDrawing": "Cliquez sur la carte pour dessiner un nouveau polygone.",
+    "hintMoving": "Faites glisser un polygone sans modifier sa forme.",
+    "hintEditing": "Cliquez pour sélectionner ou faites glisser les sommets pour modifier.",
+    "hintNoPolygon": "Aucun polygone. Utilisez + sur la carte pour en dessiner un.",
+    "hintDelete": "Sélectionnez un polygone, puis utilisez la corbeille pour le supprimer.",
+    "hintDraw": "Utilisez + sur la carte pour dessiner un polygone.",
+    "vertexTitle": "Faites glisser pour déplacer ce sommet"
+  },
+  "errors": {
+    "unknownType": "inconnu",
+    "invalidUtmZone": "Zone UTM invalide dans le SCR {{crs}}.",
+    "unsupportedCrs": "SCR non pris en charge : {{crs}}. Utilisez EPSG:4326, EPSG:3857 ou UTM WGS 84 (EPSG:326xx/327xx).",
+    "invalidCoordinate": "Le GeoJSON contient une coordonnée invalide.",
+    "coordinateConversion": "Impossible de convertir une coordonnée pour la carte.",
+    "invalidGeometry": "Le GeoJSON contient une géométrie invalide.",
+    "invalidGeometryType": "Type de géométrie invalide : {{type}}.",
+    "unsupportedGeometryType": "Type de géométrie non pris en charge : {{type}}.",
+    "invalidGeoJson": "Le fichier doit être une GeoJSON de type FeatureCollection.",
+    "invalidFeature": "L’élément {{number}} n’est pas une entité GeoJSON valide.",
+    "invalidJson": "Le fichier sélectionné ne contient pas de JSON valide.",
+    "openFile": "Impossible d’ouvrir le fichier sélectionné.",
+    "export": "Échec de l’exportation du GeoJSON.",
+    "unexpected": "Une erreur inattendue s’est produite."
+  }
+}

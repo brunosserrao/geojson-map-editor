@@ -5,7 +5,14 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
-const appPage = pathToFileURL(path.join(__dirname, "public", "index.html")).href;
+const appIndexPath = path.join(
+  __dirname,
+  "dist",
+  "geojson-map-editor",
+  "browser",
+  "index.html"
+);
+const appPage = pathToFileURL(appIndexPath).href;
 
 function createWindow() {
   const window = new BrowserWindow({
@@ -35,7 +42,7 @@ function createWindow() {
     return { action: "deny" };
   });
 
-  window.loadFile(path.join(__dirname, "public", "index.html"));
+  window.loadFile(appIndexPath);
 }
 
 ipcMain.handle("geojson:save", async (event, request) => {
@@ -49,7 +56,9 @@ ipcMain.handle("geojson:save", async (event, request) => {
 
   const filename = path.basename(request.filename);
   const { canceled, filePath } = await dialog.showSaveDialog({
-    title: "Salvar GeoJSON",
+    title: typeof request.dialogTitle === "string"
+      ? request.dialogTitle
+      : "Save GeoJSON",
     defaultPath: filename.endsWith(".geojson") ? filename : `${filename}.geojson`,
     filters: [
       { name: "GeoJSON", extensions: ["geojson", "json"] }

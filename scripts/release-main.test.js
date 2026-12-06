@@ -40,6 +40,12 @@ test("maps branch prefixes to semantic version increments", () => {
 test("prepares a version commit and tag for a merged bugfix", () => {
   const projectDirectory = path.resolve(__dirname, "..");
   const tempDirectory = mkdtempSync(path.join(os.tmpdir(), "release-main-"));
+  const currentVersion = JSON.parse(readFileSync(
+    path.join(projectDirectory, "package.json"),
+    "utf8"
+  )).version;
+  const [major, minor, patch] = currentVersion.split(".").map(Number);
+  const expectedVersion = `${major}.${minor}.${patch + 1}`;
 
   try {
     mkdirSync(path.join(tempDirectory, "scripts"));
@@ -68,10 +74,13 @@ test("prepares a version commit and tag for a merged bugfix", () => {
 
     const packageJson = JSON.parse(readFileSync(path.join(tempDirectory, "package.json"), "utf8"));
     const packageLock = JSON.parse(readFileSync(path.join(tempDirectory, "package-lock.json"), "utf8"));
-    assert.equal(packageJson.version, "1.0.6");
+    assert.equal(packageJson.version, expectedVersion);
     assert.equal(packageLock.version, packageJson.version);
     assert.equal(packageLock.packages[""].version, packageJson.version);
-    assert.equal(git(["tag", "--list", "v1.0.6"]).trim(), "v1.0.6");
+    assert.equal(
+      git(["tag", "--list", `v${expectedVersion}`]).trim(),
+      `v${expectedVersion}`
+    );
   } finally {
     rmSync(tempDirectory, { recursive: true, force: true });
   }
