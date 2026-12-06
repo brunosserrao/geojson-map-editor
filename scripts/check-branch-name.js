@@ -1,12 +1,12 @@
 "use strict";
 
 const branch =
-  process.env.BITBUCKET_PR_SOURCE_BRANCH ||
-  process.env.BITBUCKET_BRANCH ||
+  process.env.GITHUB_HEAD_REF ||
+  process.env.GITHUB_REF_NAME ||
   process.argv[2];
 
 if (!branch) {
-  console.error("Informe BITBUCKET_BRANCH ou passe o nome da branch.");
+  console.error("GITHUB_HEAD_REF ou GITHUB_REF_NAME não definidos; passe o nome da branch como argumento.");
   process.exit(1);
 }
 

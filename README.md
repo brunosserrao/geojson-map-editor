@@ -34,7 +34,7 @@ As traduções usam Transloco no aplicativo Angular. Para compilar a interface, 
 
 ## Gerar pacotes
 
-Gere os pacotes na plataforma correspondente:
+Os instaladores são gerados automaticamente pelo GitHub Actions a cada tag `vX.Y.Z` (macOS, Windows x64/ARM64 e Linux) e anexados à GitHub Release correspondente — veja a seção **Releases no GitHub**. Para gerar localmente, use os comandos na plataforma correspondente:
 
 ```sh
 npm run dist:win
@@ -50,21 +50,9 @@ Somente os builds usados para gerar instaladores incluem o Google Tag Manager (`
 
 Os builds macOS são gerados sem assinatura nem notarização. O macOS poderá exibir avisos ou exigir autorização manual para abrir o aplicativo. Para distribuir o aplicativo com confiança ao Gatekeeper, será necessário usar um certificado **Developer ID Application** e notarizar o app.
 
-### Publicar instaladores via Git LFS
+## Releases no GitHub
 
-O plano Free do Bitbucket não permite usar os **Downloads** do repositório (a API responde 402 exigindo plano pago), então os instaladores são distribuídos pelo próprio repositório via **Git LFS**:
-
-```sh
-npm run publish:installers
-```
-
-O script comita os instaladores de `release/` (`.exe`, `.dmg`, `.AppImage` e `.deb`, rastreados por `.gitattributes`) e os envia à branch atual do `origin`, usando as credenciais git normais (não precisa de token). Passe caminhos específicos como argumentos (`npm run publish:installers "release/arquivo.dmg"`) para publicar apenas alguns arquivos. Requer [git-lfs](https://git-lfs.com/) instalado (`brew install git-lfs`).
-
-**Cota:** o plano Free inclui 1 GB de armazenamento LFS — o suficiente para cerca de duas releases. Objetos de instaladores antigos continuam ocupando a cota mesmo após novos commits; para liberar espaço, apague os arquivos das versões antigas em **Repository settings → Git Large File Storage** do repositório no Bitbucket.
-
-## Releases pelo Bitbucket
-
-Use branches com nomes em minúsculas e hífens para que a pipeline escolha o incremento:
+Use branches com nomes em minúsculas e hífens para que o workflow escolha o incremento:
 
 - `feature/<slug>` para mudanças que pedem incremento MINOR.
 - `bugfix/<slug>` para correções que pedem incremento PATCH.
@@ -72,29 +60,29 @@ Use branches com nomes em minúsculas e hífens para que a pipeline escolha o in
 - `support/vN.x` para branches de manutenção de versões antigas (ex.: `support/v1.x`).
 - `hotfix/<slug>` para correções pontuais em uma linha de suporte; pedem incremento PATCH.
 
-Depois que um PR for aprovado e mesclado em `main`, a pipeline atualiza `package.json` e `package-lock.json`, cria um commit de release e publica a tag Git `vX.Y.Z`. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e a pipeline apenas cria a tag.
+Depois que um PR for aprovado e mesclado em `main` com **merge commit**, o workflow de release atualiza `package.json` e `package-lock.json`, cria um commit de release e publica a tag Git `vX.Y.Z`. A tag dispara o build multiplataforma, que compila os instaladores e os anexa à GitHub Release criada para a versão. Branches `release/vX.Y.Z` continuam aceitas para compatibilidade: nesse caso, a versão já deve estar atualizada no PR e o workflow apenas cria a tag.
 
 ### Manutenção de versões antigas (hotfix)
 
 Cada linha de versão major tem uma branch de suporte `support/vN.x`, criada a partir da última tag estável dessa linha (ex.: `support/v1.x` a partir de `v1.1.0`). O fluxo de correção em versão antiga é:
 
 1. Criar `hotfix/<slug>` a partir de `support/vN.x`.
-2. Abrir PR de `hotfix/<slug>` para `support/vN.x` (a pipeline valida nome e sintaxe).
+2. Abrir PR de `hotfix/<slug>` para `support/vN.x` (o workflow valida nome e sintaxe).
 3. Na `support/vN.x`, atualizar `package.json` e `package-lock.json` com o incremento PATCH e criar o commit de release.
-4. Publicar a tag `vN.x.y` no commit de release. A pipeline aceita tags cujo commit está em `main` **ou** em qualquer `support/vN.x` e valida a versão. Os instaladores são publicados em **Downloads** localmente com `npm run publish:downloads`, após gerados.
+4. Publicar a tag `vN.x.y` no commit de release. O workflow aceita tags cujo commit está em `main` **ou** em qualquer `support/vN.x` e valida a versão; os instaladores são compilados e anexados à GitHub Release automaticamente.
 
-A branch de suporte nunca recebe código de versões mais novas; as histórias de `main` e de `support/vN.x` permanecem divergentes. Para criar suporte a uma nova versão futura (3.x, 4.x...), basta criar `support/vN.x` a partir da tag estável correspondente — nenhuma mudança adicional na pipeline é necessária.
+A branch de suporte nunca recebe código de versões mais novas; as histórias de `main` e de `support/vN.x` permanecem divergentes. Para criar suporte a uma nova versão futura (3.x, 4.x...), basta criar `support/vN.x` a partir da tag estável correspondente — nenhuma mudança adicional no workflow é necessária.
 
-Configure no Bitbucket:
+Configure no GitHub:
 
-- aprovação obrigatória de PRs para `main`;
-- merge strategy **merge commit**, para que a pipeline identifique a branch de origem;
-- a variável de repositório segura `BITBUCKET_RELEASE_TOKEN`, com um repository access token que tenha permissão de escrita;
-- permissão para esse token enviar o commit de release à `main` e criar tags `v*` (a pipeline precisa dessa exceção às restrições de push direto).
+- **merge strategy apenas merge commit** (desative squash e rebase merging), para que o workflow identifique a branch de origem pelo assunto do merge;
+- ruleset em `main` exigindo PR aprovado e o status check `validate` do workflow de validação;
+- **GitHub Actions como bypass actor** do ruleset, para que o workflow de release possa enviar o commit de release e a tag;
+- nada além do `GITHUB_TOKEN` embutido é necessário (repositório público tem minutos ilimitados).
 
-Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. A tag dispara a validação de versão e de ancestralidade do commit; a pipeline não gera instaladores nem os publica. Para gerar instaladores, execute manualmente os comandos da seção **Gerar pacotes** no sistema operacional correspondente; os arquivos ficam em `release/` e são publicados via **Git LFS** com `npm run publish:installers` (seção **Publicar instaladores via Git LFS**).
+Os PRs continuam sujeitos à validação do nome da branch e da sintaxe. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar; a mesma nota vale para os binários gerados pelo Actions.
 
-Variáveis de repositório antigas com nome `BITBUCKET_DOWNLOADS_TOKEN` não são usadas e podem ser removidas — a publicação via LFS usa apenas as credenciais git locais. Os instaladores macOS não são assinados nem notarizados, então o macOS pode exibir avisos ao instalar.
+Histórico pré-migração: os commits anteriores à migração do Bitbucket referenciam arquivos Git LFS cujos objetos não foram migrados; checkouts desses commits antigos podem falhar ao baixar os binários. O uso normal (`main`, `support/vN.x` e tags novas) não é afetado.
 
 ## Usar
 

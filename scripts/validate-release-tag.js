@@ -2,7 +2,7 @@
 
 const packageJson = require("../package.json");
 const packageLock = require("../package-lock.json");
-const tag = process.env.BITBUCKET_TAG;
+const tag = process.env.TAG || process.env.GITHUB_REF_NAME;
 const semverPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 if (!tag || !semverPattern.test(tag)) {

@@ -8,25 +8,30 @@ const os = require("node:os");
 const path = require("node:path");
 const { getVersionBump, sourceBranchFromMergeSubject } = require("./release-main");
 
-test("reads supported Bitbucket pull request merge subjects", () => {
+test("reads supported GitHub pull request merge subjects", () => {
   assert.equal(
-    sourceBranchFromMergeSubject("Mesclado em bugfix/map-load (pull request #12)"),
+    sourceBranchFromMergeSubject("Merge pull request #12 from octocat/bugfix/map-load"),
     "bugfix/map-load"
   );
   assert.equal(
-    sourceBranchFromMergeSubject("Merged in feature/new-tool (pull request #13)"),
+    sourceBranchFromMergeSubject("Merge pull request #13 from octocat/feature/new-tool"),
     "feature/new-tool"
   );
   assert.equal(
-    sourceBranchFromMergeSubject("Mesclado em release/v1.2.3 (pull request #14)"),
+    sourceBranchFromMergeSubject("Merge pull request #14 from octocat/release/v1.2.3"),
     "release/v1.2.3"
   );
 });
 
 test("ignores commits that do not identify a supported pull request branch", () => {
   assert.equal(sourceBranchFromMergeSubject("chore: release v1.2.3"), null);
+  assert.equal(sourceBranchFromMergeSubject("feat: add something"), null);
   assert.equal(
-    sourceBranchFromMergeSubject("Mesclado em hotfix/urgent (pull request #15)"),
+    sourceBranchFromMergeSubject("Merge pull request #15 from octocat/hotfix/urgent"),
+    null
+  );
+  assert.equal(
+    sourceBranchFromMergeSubject("Merge pull request #16 from octocat/support/v1.x"),
     null
   );
 });
@@ -64,11 +69,11 @@ test("prepares a version commit and tag for a merged bugfix", () => {
     git(["config", "user.name", "Release test"]);
     git(["config", "user.email", "release-test@example.com"]);
     git(["add", "package.json", "package-lock.json", "scripts/release-main.js"]);
-    git(["commit", "-qm", "Mesclado em bugfix/map-load (pull request #1)"]);
+    git(["commit", "-qm", "Merge pull request #1 from octocat/bugfix/map-load"]);
 
     execFileSync(process.execPath, ["scripts/release-main.js"], {
       cwd: tempDirectory,
-      env: { ...process.env, BITBUCKET_BRANCH: "main" },
+      env: { ...process.env, GITHUB_REF_NAME: "main" },
       stdio: "ignore"
     });
 

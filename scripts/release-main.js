@@ -10,8 +10,12 @@ const branchPattern =
   /^(?:feature|bugfix|breaking)\/[a-z0-9][a-z0-9._-]*$|^release\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function sourceBranchFromMergeSubject(subject) {
-  const match = /^(?:Mesclado em|Merged in) (.+) \(pull request #\d+\)$/.exec(subject);
-  return match && branchPattern.test(match[1]) ? match[1] : null;
+  const match = /^Merge pull request #\d+ from (.+)$/.exec(subject);
+  if (!match) return null;
+  const tail = match[1];
+  const slash = tail.indexOf("/");
+  const candidates = slash === -1 ? [tail] : [tail, tail.slice(slash + 1)];
+  return candidates.find((candidate) => branchPattern.test(candidate)) || null;
 }
 
 function getVersionBump(branch) {
@@ -32,7 +36,7 @@ function runGit(args, options = {}) {
 }
 
 function main() {
-  if (process.env.BITBUCKET_BRANCH !== "main") {
+  if (process.env.GITHUB_REF_NAME !== "main") {
     throw new Error("O release automático só pode ser executado na branch main.");
   }
 
@@ -73,8 +77,8 @@ function main() {
   }
 
   if (!releaseBranch) {
-    runGit(["config", "user.name", "Bitbucket Pipelines"]);
-    runGit(["config", "user.email", "pipelines@bitbucket.org"]);
+    runGit(["config", "user.name", "github-actions[bot]"]);
+    runGit(["config", "user.email", "github-actions[bot]@users.noreply.github.com"]);
     runGit(["add", "package.json", "package-lock.json"]);
     runGit(["commit", "-m", `chore: release ${tag}`]);
   }

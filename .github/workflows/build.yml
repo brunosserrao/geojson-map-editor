@@ -1,0 +1,92 @@
+name: Build and publish release artifacts
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: vars
+        run: echo "tag=${{ inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+      - name: Validate release tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: node scripts/validate-release-tag.js
+      - name: Check tag ancestry (main or support/vN.x)
+        run: |
+          git fetch origin main '+refs/heads/support/*:refs/remotes/origin/support/*'
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tag aceita: commit presente em origin/main."
+            exit 0
+          fi
+          for support in $(git branch -r | grep 'origin/support/' || true); do
+            if git merge-base --is-ancestor "$GITHUB_SHA" "$support"; then
+              echo "Tag aceita: commit presente em $support."
+              exit 0
+            fi
+          done
+          echo "A tag deve apontar para um commit mesclado em main ou em uma branch support/vN.x." >&2
+          exit 1
+      - name: Create release (idempotente)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" --generate-notes
+
+  build:
+    needs: validate
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            commands: npm run dist:mac
+            packages: "release/*.dmg"
+          - os: windows-latest
+            commands: |
+              npm run dist:win:x64
+              npm run dist:win:arm64
+            packages: "release/*.exe"
+          - os: ubuntu-latest
+            commands: npm run dist:linux
+            packages: "release/*.AppImage release/*.deb"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.commands }}
+      - name: Upload assets to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          shopt -s nullglob
+          gh release upload "$TAG" ${{ matrix.packages }} --clobber

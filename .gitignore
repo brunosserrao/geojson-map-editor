@@ -1,10 +1,6 @@
 node_modules/
 .angular/
-release/*
-!release/*.exe
-!release/*.dmg
-!release/*.AppImage
-!release/*.deb
+release/
 dist/
 build/
 .env
