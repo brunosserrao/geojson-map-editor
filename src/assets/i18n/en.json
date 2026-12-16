@@ -50,6 +50,14 @@
       "GeometryCollection": "Geometry collection"
     }
   },
+  "area": {
+    "title": "Polygon dimensions",
+    "description": "Total area of all polygons in the file.",
+    "totalArea": "Total area",
+    "waiting": "Waiting for polygons",
+    "unit": "Unit",
+    "hectare": "hectares"
+  },
   "status": {
     "initial": "Draw a polygon on the map or open a GeoJSON file.",
     "selected": "Polygon selected. Use the delete button on the map control.",

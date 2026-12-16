@@ -252,7 +252,8 @@ h1 {
 
 .upload-card,
 .edit-card,
-.details-card {
+.details-card,
+.area-card {
   padding: 19px 0;
   border-top: 1px solid var(--line);
 }
@@ -435,6 +436,79 @@ h1 {
   line-height: 1.6;
   background: #f7f9f7;
   border-radius: 8px;
+}
+
+.area-card .section-heading {
+  margin-bottom: 12px;
+}
+
+.area-display {
+  display: grid;
+  gap: 12px;
+}
+
+.area-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f7f9f7;
+  border-radius: 8px;
+}
+
+.area-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  font-size: 16px;
+  background: #edf6f1;
+  border-radius: 6px;
+}
+
+.area-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.area-content strong {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.area-unit-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.area-unit-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.area-unit-select {
+  flex: 1;
+  padding: 6px 10px;
+  color: #17251f;
+  font-size: 11px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.area-unit-select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 .sidebar-footer {

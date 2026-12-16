@@ -165,6 +165,8 @@ const finishDrawingButton = root.querySelector("#finish-drawing-button");
 const cancelDrawingButton = root.querySelector("#cancel-drawing-button");
 const exportButton = root.querySelector("#export-button");
 const mapHint = root.querySelector("#map-hint");
+const areaValue = root.querySelector("#area-value");
+const areaUnitSelect = root.querySelector("#area-unit-select");
 
 let sourceData = null;
 let sourceCrs = null;
@@ -180,11 +182,89 @@ let drawingCoordinates = [];
 let drawingCursor = null;
 let drawingPreview = null;
 let lastStatus = { key: "status.initial", parameters: {}, isError: false };
+let areaUnit = "m2";
 
 function setStatus(key, isError = false, parameters = {}) {
   lastStatus = { key, parameters, isError };
   statusMessage.textContent = t(key, parameters);
   statusMessage.classList.toggle("is-error", isError);
+}
+
+function calculatePolygonArea(rings) {
+  // Calculate area using spherical geometry (for WGS84 coordinates)
+  // rings is an array of rings, each ring is an array of [lng, lat] coordinates
+  const earthRadius = 6371000; // Earth radius in meters
+
+  function ringArea(coords) {
+    if (coords.length < 3) return 0;
+
+    let total = 0;
+    for (let i = 0; i < coords.length; i++) {
+      const [lng1, lat1] = coords[i];
+      const [lng2, lat2] = coords[(i + 1) % coords.length];
+
+      const lat1Rad = (lat1 * Math.PI) / 180;
+      const lat2Rad = (lat2 * Math.PI) / 180;
+      const lngDiffRad = ((lng2 - lng1) * Math.PI) / 180;
+
+      total += lngDiffRad * (2 + Math.sin(lat1Rad) + Math.sin(lat2Rad));
+    }
+
+    return Math.abs((total * earthRadius * earthRadius) / 2);
+  }
+
+  let area = 0;
+  rings.forEach((ring, index) => {
+    const ringAreaValue = ringArea(ring);
+    // First ring is the outer boundary (add), subsequent rings are holes (subtract)
+    area += index === 0 ? ringAreaValue : -ringAreaValue;
+  });
+
+  return Math.abs(area);
+}
+
+function updateAreaDisplay() {
+  if (!sourceData || !areaValue) return;
+
+  const polygonFeatures = sourceData.features.filter((feature) =>
+    isPolygonGeometry(feature.geometry)
+  );
+
+  if (polygonFeatures.length === 0) {
+    areaValue.textContent = t("area.waiting");
+    return;
+  }
+
+  let totalAreaM2 = 0;
+
+  polygonFeatures.forEach((feature) => {
+    // Transform geometry to WGS84 before calculating area
+    const geometry = transformGeometry(feature.geometry, sourceCrs, WGS84);
+
+    if (geometry.type === "Polygon") {
+      totalAreaM2 += calculatePolygonArea(geometry.coordinates);
+    } else if (geometry.type === "MultiPolygon") {
+      geometry.coordinates.forEach((polygon) => {
+        totalAreaM2 += calculatePolygonArea(polygon);
+      });
+    }
+  });
+
+  let displayValue;
+  if (areaUnit === "ha") {
+    const hectares = totalAreaM2 / 10000;
+    displayValue = `${hectares.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })} ha`;
+  } else {
+    displayValue = `${totalAreaM2.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })} m²`;
+  }
+
+  areaValue.textContent = displayValue;
 }
 
 function getCrsName(geojson) {
@@ -783,6 +863,9 @@ function renderFeatures(fitBounds) {
   const displayData = toDisplayData(sourceData);
   featureLayer.addData(displayData);
 
+  // Update area display after rendering features
+  updateAreaDisplay();
+
   featureLayer.eachLayer((layer) => {
     const displayFeature = layer.feature;
     const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
@@ -994,6 +1077,13 @@ finishDrawingButton.addEventListener("click", finishDrawing);
 cancelDrawingButton.addEventListener("click", cancelDrawing);
 exportButton.addEventListener("click", exportGeoJson);
 
+if (areaUnitSelect) {
+  areaUnitSelect.addEventListener("change", (event) => {
+    areaUnit = event.target.value;
+    updateAreaDisplay();
+  });
+}
+
 function refreshLocalizedMapUi() {
   const zoomInButton = map.getContainer().querySelector(".leaflet-control-zoom-in");
   const zoomOutButton = map.getContainer().querySelector(".leaflet-control-zoom-out");
@@ -1019,6 +1109,7 @@ function refreshLocalizedMapUi() {
   cancelDrawingButton.textContent = t("map.cancelDrawing");
   updateModeControls();
   if (sourceData) renderFeatureList();
+  updateAreaDisplay();
   setStatus(lastStatus.key, lastStatus.isError, lastStatus.parameters);
 }
 
