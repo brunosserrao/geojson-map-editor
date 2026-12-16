@@ -1,0 +1,145 @@
+// ===================================
+// Global Variables
+// ===================================
+$font-family-primary: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+
+// Colors
+$color-primary: #237b55;
+$color-primary-dark: #1c6245;
+$color-muted: #748179;
+$color-border: #e6ebe7;
+$color-text: #17251f;
+$color-bg: #eef2ee;
+$color-white: #fff;
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 20px;
+$spacing-2xl: 28px;
+
+// Border radius
+$radius-sm: 5px;
+$radius-md: 8px;
+$radius-lg: 10px;
+$radius-xl: 11px;
+$radius-pill: 20px;
+
+// Shadows
+$shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.25);
+$shadow-md: 0 4px 12px rgba(35, 54, 43, 0.08);
+$shadow-lg: 0 8px 24px rgba(35, 54, 43, 0.16);
+$shadow-xl: 0 18px 60px rgba(34, 58, 45, 0.09);
+
+// Breakpoints
+$breakpoint-sm: 420px;
+$breakpoint-md: 850px;
+
+// ===================================
+// Global Styles
+// ===================================
+:root {
+  color-scheme: light;
+  font-family: $font-family-primary;
+  color: $color-text;
+  background: $color-bg;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  padding: $spacing-xl;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+// ===================================
+// Layout Structure
+// ===================================
+.app-shell {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+  height: calc(100vh - 40px);
+  min-height: 650px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: $color-white;
+  border: 1px solid #e8ede9;
+  border-radius: $radius-pill;
+  box-shadow: $shadow-xl;
+}
+
+.sidebar {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: $spacing-2xl $spacing-2xl 22px;
+  overflow-y: auto;
+  background: $color-white;
+}
+
+.map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: #e9eee9;
+  border-left: 1px solid $color-border;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+// ===================================
+// Responsive Design
+// ===================================
+@media (max-width: $breakpoint-md) {
+  body {
+    padding: 0;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sidebar {
+    max-height: none;
+    padding: 22px;
+    overflow: visible;
+  }
+
+  .map-panel {
+    height: min(64vh, 560px);
+    min-height: 360px;
+    border-top: 1px solid $color-border;
+    border-left: 0;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .sidebar {
+    padding: 18px;
+  }
+}
