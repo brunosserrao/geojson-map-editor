@@ -50,6 +50,14 @@
       "GeometryCollection": "Colecção de geometrias"
     }
   },
+  "area": {
+    "title": "Dimensão do polígono",
+    "description": "Área total de todos os polígonos no ficheiro.",
+    "totalArea": "Área total",
+    "waiting": "À espera de polígonos",
+    "unit": "Unidade",
+    "hectare": "hectares"
+  },
   "status": {
     "initial": "Desenhe um polígono no mapa ou carregue um GeoJSON.",
     "selected": "Polígono seleccionado. Utilize o botão de eliminar no controlo do mapa.",

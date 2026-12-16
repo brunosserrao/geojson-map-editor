@@ -50,6 +50,14 @@
       "GeometryCollection": "Collection de géométries"
     }
   },
+  "area": {
+    "title": "Dimension du polygone",
+    "description": "Surface totale de tous les polygones dans le fichier.",
+    "totalArea": "Surface totale",
+    "waiting": "En attente de polygones",
+    "unit": "Unité",
+    "hectare": "hectares"
+  },
   "status": {
     "initial": "Dessinez un polygone sur la carte ou ouvrez un fichier GeoJSON.",
     "selected": "Polygone sélectionné. Utilisez le bouton de suppression sur la carte.",
