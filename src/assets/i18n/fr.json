@@ -58,6 +58,11 @@
     "unit": "Unité",
     "hectare": "hectares"
   },
+  "history": {
+    "title": "Fichiers récents",
+    "description": "Charger un fichier enregistré précédemment",
+    "delete": "Supprimer de l'historique"
+  },
   "status": {
     "initial": "Dessinez un polygone sur la carte ou ouvrez un fichier GeoJSON.",
     "selected": "Polygone sélectionné. Utilisez le bouton de suppression sur la carte.",
@@ -77,7 +82,8 @@
     "editEnabled": "Modification activée. Sélectionnez un polygone ou déplacez ses sommets.",
     "editDisabled": "Modification désactivée.",
     "moveEnabled": "Déplacement activé. Faites glisser un polygone pour le déplacer.",
-    "moveDisabled": "Déplacement des polygones désactivé."
+    "moveDisabled": "Déplacement des polygones désactivé.",
+    "mapDeleted": "Carte supprimée de l'historique."
   },
   "export": {
     "button": "Exporter le GeoJSON",
@@ -130,6 +136,8 @@
     "invalidJson": "Le fichier sélectionné ne contient pas de JSON valide.",
     "openFile": "Impossible d’ouvrir le fichier sélectionné.",
     "export": "Échec de l’exportation du GeoJSON.",
-    "unexpected": "Une erreur inattendue s’est produite."
+    "unexpected": "Une erreur inattendue s’est produite.",
+    "fileNotFound": "Le fichier n’a pas été trouvé dans l’historique.",
+    "deleteMap": "Échec de la suppression de la carte de l’historique."
   }
 }

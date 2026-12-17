@@ -58,6 +58,11 @@
     "unit": "Unidade",
     "hectare": "hectares"
   },
+  "history": {
+    "title": "Ficheiros recentes",
+    "description": "Carregue um ficheiro salvo anteriormente",
+    "delete": "Remover do histórico"
+  },
   "status": {
     "initial": "Desenhe um polígono no mapa ou carregue um GeoJSON.",
     "selected": "Polígono seleccionado. Utilize o botão de eliminar no controlo do mapa.",
@@ -77,7 +82,8 @@
     "editEnabled": "Edição activada. Seleccione um polígono ou arraste os vértices.",
     "editDisabled": "Edição desactivada.",
     "moveEnabled": "Movimento activado. Arraste o polígono para ajustar a posição.",
-    "moveDisabled": "Movimento do polígono desactivado."
+    "moveDisabled": "Movimento do polígono desactivado.",
+    "mapDeleted": "Mapa removido do histórico."
   },
   "export": {
     "button": "Exportar GeoJSON",
@@ -130,6 +136,8 @@
     "invalidJson": "O ficheiro seleccionado não contém JSON válido.",
     "openFile": "Não foi possível abrir o ficheiro seleccionado.",
     "export": "Falha ao exportar o GeoJSON.",
-    "unexpected": "Ocorreu um erro inesperado."
+    "unexpected": "Ocorreu um erro inesperado.",
+    "fileNotFound": "O ficheiro não foi encontrado no histórico.",
+    "deleteMap": "Falha ao remover o mapa do histórico."
   }
 }

@@ -42,7 +42,7 @@ export class IndexedDbService {
         return;
       }
 
-      const request = indexedDB.open(this.dbName, this.dbVersion);
+      const request: IDBOpenDBRequest = indexedDB.open(this.dbName, this.dbVersion);
 
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
@@ -50,11 +50,11 @@ export class IndexedDbService {
         resolve();
       };
 
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
+      request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
+        const db: IDBDatabase = (event.target as IDBOpenDBRequest).result;
 
         if (!db.objectStoreNames.contains(this.storeName)) {
-          const store = db.createObjectStore(this.storeName, {
+          const store: IDBObjectStore = db.createObjectStore(this.storeName, {
             keyPath: "id",
             autoIncrement: true
           });
@@ -74,10 +74,10 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readwrite");
-      const store = transaction.objectStore(this.storeName);
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readwrite");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
 
-      const now = new Date();
+      const now: Date = new Date();
       const mapData: StoredMap = {
         id: Date.now().toString(),
         name,
@@ -86,9 +86,74 @@ export class IndexedDbService {
         updatedAt: now
       };
 
-      const request = store.add(mapData);
+      const request: IDBRequest = store.add(mapData);
       request.onsuccess = () => resolve(request.result as number);
       request.onerror = () => reject(request.error);
+    });
+  }
+
+  async saveMapWithLimit(name: string, data: GeoJsonData, limit: number = 10): Promise<void> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error("Database not initialized"));
+        return;
+      }
+
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readwrite");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+
+      const now: Date = new Date();
+      const mapData: StoredMap = {
+        id: Date.now().toString(),
+        name,
+        data,
+        createdAt: now,
+        updatedAt: now
+      };
+
+      // Add the new map
+      const addRequest: IDBRequest = store.add(mapData);
+
+      addRequest.onsuccess = () => {
+        // Count total maps
+        const countRequest: IDBRequest<number> = store.count();
+
+        countRequest.onsuccess = () => {
+          const totalCount: number = countRequest.result;
+
+          // If we exceed the limit, remove the oldest maps
+          if (totalCount > limit) {
+            const excess: number = totalCount - limit;
+            const index: IDBIndex = store.index("updatedAt");
+            const cursorRequest: IDBRequest<IDBCursorWithValue | null> = index.openCursor(null, "next");
+            let deleted: number = 0;
+
+            cursorRequest.onsuccess = (event: Event) => {
+              const cursor: IDBCursorWithValue | null = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
+              if (cursor && deleted < excess) {
+                const deleteRequest: IDBRequest = cursor.delete();
+                deleteRequest.onsuccess = () => {
+                  deleted++;
+                  cursor.continue();
+                };
+                deleteRequest.onerror = () => reject(deleteRequest.error);
+              } else if (deleted >= excess) {
+                resolve();
+              }
+            };
+
+            cursorRequest.onerror = () => reject(cursorRequest.error);
+          } else {
+            resolve();
+          }
+        };
+
+        countRequest.onerror = () => reject(countRequest.error);
+      };
+
+      addRequest.onerror = () => reject(addRequest.error);
     });
   }
 
@@ -101,12 +166,12 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readwrite");
-      const store = transaction.objectStore(this.storeName);
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readwrite");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
 
-      const getRequest = store.get(id);
+      const getRequest: IDBRequest<StoredMap | undefined> = store.get(id);
       getRequest.onsuccess = () => {
-        const existing = getRequest.result;
+        const existing: StoredMap | undefined = getRequest.result;
         if (!existing) {
           reject(new Error("Map not found"));
           return;
@@ -119,7 +184,7 @@ export class IndexedDbService {
           updatedAt: new Date()
         };
 
-        const updateRequest = store.put(updated);
+        const updateRequest: IDBRequest = store.put(updated);
         updateRequest.onsuccess = () => resolve();
         updateRequest.onerror = () => reject(updateRequest.error);
       };
@@ -136,9 +201,9 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readonly");
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(id);
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readonly");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+      const request: IDBRequest<StoredMap | undefined> = store.get(id);
 
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
@@ -154,17 +219,46 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readonly");
-      const store = transaction.objectStore(this.storeName);
-      const index = store.index("updatedAt");
-      const request = index.openCursor(null, "prev");
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readonly");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+      const index: IDBIndex = store.index("updatedAt");
+      const request: IDBRequest<IDBCursorWithValue | null> = index.openCursor(null, "prev");
 
       const maps: StoredMap[] = [];
 
-      request.onsuccess = (event) => {
-        const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result;
+      request.onsuccess = (event: Event) => {
+        const cursor: IDBCursorWithValue | null = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
         if (cursor) {
-          maps.push(cursor.value);
+          maps.push(cursor.value as StoredMap);
+          cursor.continue();
+        } else {
+          resolve(maps);
+        }
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async getRecentMaps(limit: number = 10): Promise<StoredMap[]> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error("Database not initialized"));
+        return;
+      }
+
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readonly");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+      const index: IDBIndex = store.index("updatedAt");
+      const request: IDBRequest<IDBCursorWithValue | null> = index.openCursor(null, "prev");
+
+      const maps: StoredMap[] = [];
+
+      request.onsuccess = (event: Event) => {
+        const cursor: IDBCursorWithValue | null = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
+        if (cursor && maps.length < limit) {
+          maps.push(cursor.value as StoredMap);
           cursor.continue();
         } else {
           resolve(maps);
@@ -183,9 +277,9 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readwrite");
-      const store = transaction.objectStore(this.storeName);
-      const request = store.delete(id);
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readwrite");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+      const request: IDBRequest = store.delete(id);
 
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
@@ -201,9 +295,9 @@ export class IndexedDbService {
         return;
       }
 
-      const transaction = this.db.transaction([this.storeName], "readwrite");
-      const store = transaction.objectStore(this.storeName);
-      const request = store.clear();
+      const transaction: IDBTransaction = this.db.transaction([this.storeName], "readwrite");
+      const store: IDBObjectStore = transaction.objectStore(this.storeName);
+      const request: IDBRequest = store.clear();
 
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);

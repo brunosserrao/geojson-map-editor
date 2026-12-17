@@ -372,6 +372,72 @@ p {
 }
 
 // ===================================
+// Recent Maps History
+// ===================================
+.recent-card {
+  @extend .upload-card;
+}
+
+.recent-list {
+  display: grid;
+  gap: $spacing-sm;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm;
+  background: $color-gray-light;
+  border-radius: $radius-md;
+  transition: background 150ms ease;
+
+  &:hover {
+    background: darken($color-gray-light, 3%);
+  }
+}
+
+.recent-load {
+  @include button-reset;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.recent-name {
+  @include text-ellipsis;
+  font-size: 11px;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.recent-date {
+  font-size: 9px;
+  color: $color-muted;
+}
+
+.recent-delete {
+  @include button-reset;
+  @include flex-center;
+  width: 20px;
+  height: 20px;
+  color: $color-muted;
+  font-size: 18px;
+  border-radius: 50%;
+  transition: all 150ms ease;
+
+  &:hover {
+    color: $color-error;
+    background: rgba($color-error, 0.1);
+  }
+}
+
+// ===================================
 // CRS Section
 // ===================================
 .crs-row {

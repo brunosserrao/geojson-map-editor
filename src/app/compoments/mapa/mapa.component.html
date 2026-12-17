@@ -61,6 +61,38 @@
       <p id="file-name" class="file-name">{{ "upload.noFile" | transloco }}</p>
     </section>
 
+    @if (recentMaps.length > 0) {
+      <section class="recent-card" aria-labelledby="recent-title">
+        <div class="section-heading">
+          <span class="step-number">↻</span>
+          <div>
+            <h2 id="recent-title">{{ "history.title" | transloco }}</h2>
+            <p>{{ "history.description" | transloco }}</p>
+          </div>
+        </div>
+        <div class="recent-list">
+          @for (map of recentMaps; track map.id) {
+            <div class="recent-item">
+              <button
+                class="recent-load"
+                type="button"
+                (click)="loadStoredMap(map.id)">
+                <span class="recent-name">{{ map.name }}</span>
+                <span class="recent-date">{{ map.updatedAt | date:'short' }}</span>
+              </button>
+              <button
+                class="recent-delete"
+                type="button"
+                [attr.aria-label]="'history.delete' | transloco"
+                (click)="deleteStoredMap(map.id)">
+                ×
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
     <section class="edit-card" aria-labelledby="crs-title">
       <div class="section-heading">
         <span class="step-number">02</span>

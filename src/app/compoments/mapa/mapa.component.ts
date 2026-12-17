@@ -1,16 +1,19 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   HostListener,
   OnDestroy,
   ViewEncapsulation
 } from "@angular/core";
+import { DatePipe, JsonPipe } from "@angular/common";
 import { Meta, Title } from "@angular/platform-browser";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { Subscription } from "rxjs";
 import * as L from "leaflet";
 import proj4 from "proj4";
+import { IndexedDbService, StoredMap } from "../../services/indexed-db.service";
 
 type Language = "en" | "pt-AO" | "pt-BR" | "pt-PT" | "fr";
 type TranslationParameters = Record<string, string | number>;
@@ -66,7 +69,7 @@ const WGS84 = "EPSG:4326";
 @Component({
   selector: "app-mapa",
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, DatePipe, JsonPipe],
   templateUrl: "./mapa.component.html",
   styleUrl: "./mapa.component.scss",
   encapsulation: ViewEncapsulation.None
@@ -103,6 +106,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private actionsMenuOpen = false;
   private readonly generatedFeatures = new WeakSet<object>();
 
+  // Recent maps history
+  recentMaps: StoredMap[] = [];
+
   // DOM elements
   private centerPolygonButton: HTMLAnchorElement | null = null;
   private drawPolygonButton: HTMLAnchorElement | null = null;
@@ -123,26 +129,28 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private readonly elementRef: ElementRef<HTMLElement>,
-    private readonly transloco: TranslocoService,
+    private readonly translocoService: TranslocoService,
     private readonly title: Title,
-    private readonly meta: Meta
+    private readonly meta: Meta,
+    private readonly indexedDbService: IndexedDbService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {
     this.currentLanguage = this.getPreferredLanguage();
     this.activeFlag = languageFlags[this.currentLanguage];
     (window as TranslationBridgeWindow).geojsonTranslate = (key, parameters) =>
-      String(this.transloco.translate(key, parameters));
+      String(this.translocoService.translate(key, parameters));
 
     this.subscriptions.add(
-      this.transloco.langChanges$.subscribe((language) => {
+      this.translocoService.langChanges$.subscribe((language) => {
         if (this.translationsReady) this.applyActiveLanguage(language);
       })
     );
 
     const initialLanguage = this.currentLanguage;
     this.subscriptions.add(
-      this.transloco.load(initialLanguage).subscribe(() => {
+      this.translocoService.load(initialLanguage).subscribe(() => {
         if (this.currentLanguage !== initialLanguage) return;
-        this.transloco.setActiveLang(initialLanguage);
+        this.translocoService.setActiveLang(initialLanguage);
         this.applyActiveLanguage(initialLanguage);
         this.translationsReady = true;
         this.initializeMapWhenReady();
@@ -150,7 +158,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     );
   }
 
-  ngAfterViewInit(): void {
+  async ngAfterViewInit(): Promise<void> {
     this.viewReady = true;
     this.initializeMapWhenReady();
   }
@@ -159,6 +167,11 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.subscriptions.unsubscribe();
     this.destroyMap();
     delete (window as TranslationBridgeWindow).geojsonTranslate;
+  }
+
+  async ngOnInit(): Promise<void> {
+    // Load recent maps history on initialization
+    await this.loadRecentMaps();
   }
 
   toggleLanguageMenu(): void {
@@ -183,8 +196,8 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.closeLanguageMenu();
     localStorage.setItem("geojson-map-editor:language", language);
     this.subscriptions.add(
-      this.transloco.load(language).subscribe(() => {
-        this.transloco.setActiveLang(language);
+      this.translocoService.load(language).subscribe(() => {
+        this.translocoService.setActiveLang(language);
       })
     );
   }
@@ -219,10 +232,10 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.currentLanguage = activeLanguage;
     this.activeFlag = languageFlags[activeLanguage];
     document.documentElement.lang = activeLanguage;
-    this.title.setTitle(this.transloco.translate<string>("app.title"));
+    this.title.setTitle(this.translocoService.translate<string>("app.title"));
     this.meta.updateTag({
       name: "description",
-      content: this.transloco.translate<string>("app.description")
+      content: this.translocoService.translate<string>("app.description")
     });
     window.setTimeout(
       () => window.dispatchEvent(new Event("geojson-language-changed")),
@@ -244,7 +257,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private t(key: string, parameters?: TranslationParameters): string {
-    return String(this.transloco.translate(key, parameters));
+    return String(this.translocoService.translate(key, parameters));
   }
 
   private setStatus(key: string, isError = false, parameters: TranslationParameters = {}): void {
@@ -799,6 +812,14 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.renderFeatures(true);
       this.updateGeometryControls();
       this.setStatus("status.fileLoaded");
+
+      // Save to history and update recent maps list
+      try {
+        await this.indexedDbService.saveMapWithLimit(file.name, parsed, 10);
+        await this.loadRecentMaps();
+      } catch (error) {
+        console.error("Error saving map to history:", error);
+      }
     } catch (error) {
       this.setStatus(
         (error as any)?.translationKey || "errors.openFile",
@@ -1442,5 +1463,79 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     if (this.sourceData) this.renderFeatureList();
     this.updateAreaDisplay();
     this.setStatus("status.initial");
+  }
+
+  // ===================================
+  // Recent Maps History Methods
+  // ===================================
+
+  private async loadRecentMaps(): Promise<void> {
+    try {
+      this.recentMaps = await this.indexedDbService.getRecentMaps(10);
+    } catch (error) {
+      console.error("Error loading recent maps:", error);
+      this.recentMaps = [];
+    } finally {
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
+  async loadStoredMap(mapId: string): Promise<void> {
+    try {
+      const storedMap = await this.indexedDbService.getMap(mapId);
+      if (!storedMap) {
+        this.setStatus("errors.fileNotFound", true);
+        return;
+      }
+
+      const parsed = storedMap.data;
+      this.validateGeoJson(parsed);
+      const crsName = this.getCrsName(parsed);
+      const projection = this.getProjection(crsName);
+
+      this.stopDrawingMode();
+      this.sourceData = parsed;
+      this.sourceCrs = projection.code;
+      this.sourceCrsName = crsName;
+      this.editing = false;
+      this.moving = false;
+      this.selectedFeatureIndex = null;
+      this.areaUnit = "m2";
+      const areaUnitSelect = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
+      if (areaUnitSelect) {
+        areaUnitSelect.value = "m2";
+      }
+      this.setActionsMenuOpen(true);
+
+      const fileName = this.elementRef.nativeElement.querySelector("#file-name");
+      const crsLabel = this.elementRef.nativeElement.querySelector("#crs-label");
+      const exportButton = this.elementRef.nativeElement.querySelector("#export-button") as HTMLButtonElement;
+      if (fileName) fileName.textContent = storedMap.name;
+      if (crsLabel) crsLabel.textContent = projection.label;
+      if (exportButton) exportButton.disabled = false;
+
+      this.updateModeControls();
+      this.renderFeatureList();
+      this.renderFeatures(true);
+      this.updateGeometryControls();
+      this.setStatus("status.fileLoaded");
+    } catch (error) {
+      this.setStatus(
+        (error as any)?.translationKey || "errors.openFile",
+        true,
+        (error as any)?.translationParameters
+      );
+    }
+  }
+
+  async deleteStoredMap(mapId: string): Promise<void> {
+    try {
+      await this.indexedDbService.deleteMap(mapId);
+      await this.loadRecentMaps();
+      this.setStatus("status.mapDeleted");
+    } catch (error) {
+      console.error("Error deleting map:", error);
+      this.setStatus("errors.deleteMap", true);
+    }
   }
 }
