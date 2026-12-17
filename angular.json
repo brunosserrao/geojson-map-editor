@@ -11,24 +11,7 @@
               "optimization": false,
               "sourceMap": true
             },
-            "installer": {
-              "assets": [
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                {
-                  "glob": "gtm-init.js",
-                  "input": "scripts",
-                  "output": "/analytics"
-                }
-              ],
-              "index": {
-                "input": "src/index.installer.html",
-                "output": "index.html"
-              }
-            },
+            "installer": {},
             "production": {
               "optimization": {
                 "scripts": true,
