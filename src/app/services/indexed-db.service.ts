@@ -1,30 +1,5 @@
 import { Injectable } from "@angular/core";
-
-export interface GeoJsonData {
-  type: "FeatureCollection";
-  features: Array<{
-    type: "Feature";
-    properties: Record<string, any>;
-    geometry: {
-      type: string;
-      coordinates: any;
-    };
-  }>;
-  crs?: {
-    type: "name";
-    properties: {
-      name: string;
-    };
-  };
-}
-
-export interface StoredMap {
-  id: string;
-  name: string;
-  data: GeoJsonData;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { GeoJsonData, StoredMap } from "../interfaces";
 
 @Injectable({
   providedIn: "root"

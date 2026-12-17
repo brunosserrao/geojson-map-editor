@@ -13,39 +13,8 @@ import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { Subscription } from "rxjs";
 import * as L from "leaflet";
 import proj4 from "proj4";
-import { IndexedDbService, StoredMap } from "../../services/indexed-db.service";
-
-type Language = "en" | "pt-AO" | "pt-BR" | "pt-PT" | "fr";
-type TranslationParameters = Record<string, string | number>;
-
-interface TranslationBridgeWindow extends Window {
-  geojsonTranslate?: (key: string, parameters?: TranslationParameters) => string;
-  desktop?: {
-    saveGeoJson?: (options: {
-      filename: string;
-      contents: string;
-      dialogTitle: string;
-    }) => Promise<{ canceled?: boolean } | null>;
-  };
-}
-
-interface GeoJsonData {
-  type: "FeatureCollection";
-  features: Array<{
-    type: "Feature";
-    properties: Record<string, any>;
-    geometry: {
-      type: string;
-      coordinates: any;
-    };
-  }>;
-  crs?: {
-    type: "name";
-    properties: {
-      name: string;
-    };
-  };
-}
+import { GeoJsonData, StoredMap, Language, TranslationParameters, TranslationBridgeWindow } from "../../interfaces";
+import { IndexedDbService } from "../../services";
 
 const languageFlags: Record<Language, string> = {
   en: "us",
@@ -69,7 +38,7 @@ const WGS84 = "EPSG:4326";
 @Component({
   selector: "app-mapa",
   standalone: true,
-  imports: [TranslocoPipe, DatePipe, JsonPipe],
+  imports: [TranslocoPipe, DatePipe],
   templateUrl: "./mapa.component.html",
   styleUrl: "./mapa.component.scss",
   encapsulation: ViewEncapsulation.None
@@ -137,16 +106,16 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   ) {
     this.currentLanguage = this.getPreferredLanguage();
     this.activeFlag = languageFlags[this.currentLanguage];
-    (window as TranslationBridgeWindow).geojsonTranslate = (key, parameters) =>
+    (window as TranslationBridgeWindow).geojsonTranslate = (key: string, parameters?: TranslationParameters) =>
       String(this.translocoService.translate(key, parameters));
 
     this.subscriptions.add(
-      this.translocoService.langChanges$.subscribe((language) => {
+      this.translocoService.langChanges$.subscribe((language: string) => {
         if (this.translationsReady) this.applyActiveLanguage(language);
       })
     );
 
-    const initialLanguage = this.currentLanguage;
+    const initialLanguage: Language = this.currentLanguage;
     this.subscriptions.add(
       this.translocoService.load(initialLanguage).subscribe(() => {
         if (this.currentLanguage !== initialLanguage) return;
@@ -203,7 +172,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private getPreferredLanguage(): Language {
-    const savedLanguage = localStorage.getItem("geojson-map-editor:language");
+    const savedLanguage: string | null = localStorage.getItem("geojson-map-editor:language");
     if (savedLanguage && supportedLanguages.includes(savedLanguage as Language)) {
       return savedLanguage as Language;
     }
@@ -211,7 +180,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     for (const locale of navigator.languages.length
       ? navigator.languages
       : [navigator.language]) {
-      const normalized = locale.toLowerCase();
+      const normalized: string = locale.toLowerCase();
       if (normalized.startsWith("pt-pt")) return "pt-PT";
       if (normalized.startsWith("pt-ao")) return "pt-AO";
       if (normalized.startsWith("pt")) return "pt-BR";
@@ -228,7 +197,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private applyActiveLanguage(language: string): void {
-    const activeLanguage = this.toSupportedLanguage(language);
+    const activeLanguage: Language = this.toSupportedLanguage(language);
     this.currentLanguage = activeLanguage;
     this.activeFlag = languageFlags[activeLanguage];
     document.documentElement.lang = activeLanguage;
@@ -260,8 +229,8 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     return String(this.translocoService.translate(key, parameters));
   }
 
-  private setStatus(key: string, isError = false, parameters: TranslationParameters = {}): void {
-    const statusMessage = this.elementRef.nativeElement.querySelector("#status-message");
+  private setStatus(key: string, isError: boolean = false, parameters: TranslationParameters = {}): void {
+    const statusMessage: HTMLElement | null = this.elementRef.nativeElement.querySelector("#status-message");
     if (statusMessage) {
       statusMessage.textContent = this.t(key, parameters);
       statusMessage.classList.toggle("is-error", isError);
@@ -269,8 +238,8 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private initializeMap(): void {
-    const root = this.elementRef.nativeElement;
-    const mapElement = root.querySelector("#map") as HTMLElement;
+    const root: HTMLElement = this.elementRef.nativeElement;
+    const mapElement: HTMLElement = root.querySelector("#map") as HTMLElement;
     this.map = L.map(mapElement, { zoomControl: false }).setView([-15, 20], 3);
 
     this.featureLayer = L.geoJSON(null, {
@@ -315,13 +284,13 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private setupControls(root: HTMLElement): void {
-    const component = this;
+    const component: MapaComponent = this;
 
-    const ZoomAndCenterControl = L.Control.Zoom.extend({
+    const ZoomAndCenterControl: any = L.Control.Zoom.extend({
       onAdd(targetMap: L.Map) {
-        const container = (L.Control.Zoom.prototype as any).onAdd.call(this, targetMap);
-        const zoomInButton = container.querySelector(".leaflet-control-zoom-in");
-        const zoomOutButton = container.querySelector(".leaflet-control-zoom-out");
+        const container: HTMLElement = (L.Control.Zoom.prototype as any).onAdd.call(this, targetMap);
+        const zoomInButton: HTMLElement | null = container.querySelector(".leaflet-control-zoom-in");
+        const zoomOutButton: HTMLElement | null = container.querySelector(".leaflet-control-zoom-out");
         if (zoomInButton) {
           zoomInButton.title = component.t("map.zoomIn");
           zoomInButton.setAttribute("aria-label", component.t("map.zoomIn"));
@@ -331,7 +300,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
           zoomOutButton.setAttribute("aria-label", component.t("map.zoomOut"));
         }
 
-        const drawToolsContainer = L.DomUtil.create(
+        const drawToolsContainer: HTMLElement = L.DomUtil.create(
           "div",
           "leaflet-draw-toolbar leaflet-draw-toolbar-top",
           container
@@ -393,9 +362,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
     new (ZoomAndCenterControl as any)({ position: "bottomright" }).addTo(this.map!);
 
-    const PolygonActionsControl = L.Control.extend({
+    const PolygonActionsControl: any = L.Control.extend({
       onAdd() {
-        const container = L.DomUtil.create("div", "leaflet-control-polygon-actions");
+        const container: HTMLElement = L.DomUtil.create("div", "leaflet-control-polygon-actions");
         container.innerHTML = `
           <button id="polygon-actions-toggle" class="polygon-actions-toggle" type="button"
             aria-expanded="false" aria-controls="polygon-actions-menu" aria-label="${component.t("map.actions.open")}"
@@ -444,13 +413,13 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.finishDrawingButton = root.querySelector("#finish-drawing-button");
     this.cancelDrawingButton = root.querySelector("#cancel-drawing-button");
 
-    const fileInput = root.querySelector<HTMLInputElement>("#file-input");
-    const exportButton = root.querySelector<HTMLButtonElement>("#export-button");
-    const areaUnitSelect = root.querySelector<HTMLSelectElement>("#area-unit-select");
+    const fileInput: HTMLInputElement | null = root.querySelector<HTMLInputElement>("#file-input");
+    const exportButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>("#export-button");
+    const areaUnitSelect: HTMLSelectElement | null = root.querySelector<HTMLSelectElement>("#area-unit-select");
 
     if (fileInput) {
-      fileInput.addEventListener("change", (event) => {
-        const [file] = (event.target as HTMLInputElement).files || [];
+      fileInput.addEventListener("change", (event: Event) => {
+        const file: File | undefined = (event.target as HTMLInputElement).files?.[0];
         if (file) this.loadFile(file);
       });
     }
@@ -500,7 +469,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     }
 
     if (areaUnitSelect) {
-      areaUnitSelect.addEventListener("change", (event) => {
+      areaUnitSelect.addEventListener("change", (event: Event) => {
         this.areaUnit = (event.target as HTMLSelectElement).value;
         this.updateAreaDisplay();
       });
@@ -524,7 +493,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private updateGeometryControls(): void {
-    const hasPolygon = this.hasPolygonFeature();
+    const hasPolygon: boolean = this.hasPolygonFeature();
     if (this.editToggle) this.editToggle.disabled = !this.sourceData || this.drawing;
     if (this.moveToggle) this.moveToggle.disabled = !hasPolygon || this.drawing;
     this.updateZoomActionButton(
@@ -551,7 +520,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private updateCenterPolygonButton(): void {
     if (!this.centerPolygonButton) return;
-    const hasPolygon = this.hasPolygonFeature();
+    const hasPolygon: boolean = this.hasPolygonFeature();
     this.centerPolygonButton.setAttribute("aria-disabled", String(!hasPolygon));
     this.centerPolygonButton.tabIndex = hasPolygon ? 0 : -1;
     this.centerPolygonButton.classList.toggle("is-disabled", !hasPolygon);
@@ -570,17 +539,17 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private centerPolygons(): void {
     if (!this.sourceData || !this.map || !this.featureLayer) return;
 
-    const bounds = L.latLngBounds([]);
-    this.featureLayer.eachLayer((layer) => {
-      const displayFeature = (layer as any).feature;
-      const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+    const bounds: L.LatLngBounds = L.latLngBounds([]);
+    this.featureLayer.eachLayer((layer: L.Layer) => {
+      const displayFeature: any = (layer as any).feature;
+      const featureIndex: number | null | undefined = displayFeature && displayFeature._sourceFeatureIndex;
       if (typeof featureIndex !== "number" ||
           !this.isPolygonGeometry(this.sourceData!.features[featureIndex].geometry) ||
           typeof (layer as any).getBounds !== "function") {
         return;
       }
 
-      const polygonBounds = (layer as any).getBounds();
+      const polygonBounds: L.LatLngBounds = (layer as any).getBounds();
       if (polygonBounds.isValid()) bounds.extend(polygonBounds);
     });
 
@@ -595,9 +564,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.sourceData = { type: "FeatureCollection", features: [] };
       this.sourceCrs = WGS84;
       this.sourceCrsName = WGS84;
-      const fileName = this.elementRef.nativeElement.querySelector("#file-name");
-      const crsLabel = this.elementRef.nativeElement.querySelector("#crs-label");
-      const exportButton = this.elementRef.nativeElement.querySelector("#export-button") as HTMLButtonElement;
+      const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
+      const crsLabel: HTMLElement | null = this.elementRef.nativeElement.querySelector("#crs-label");
+      const exportButton: HTMLButtonElement | null = this.elementRef.nativeElement.querySelector("#export-button") as HTMLButtonElement;
       if (fileName) fileName.textContent = this.t("upload.newMap");
       if (crsLabel) crsLabel.textContent = this.t("crs.wgs84");
       if (exportButton) exportButton.disabled = false;
@@ -624,10 +593,10 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private addDrawingVertex(event: L.LeafletMouseEvent): void {
     if (!this.drawing || !this.map) return;
-    const first = this.drawingCoordinates[0];
+    const first: number[] | undefined = this.drawingCoordinates[0];
     if (first) {
-      const firstPoint = this.map.latLngToContainerPoint([first[1], first[0]]);
-      const clickedPoint = this.map.latLngToContainerPoint(event.latlng);
+      const firstPoint: L.Point = this.map.latLngToContainerPoint([first[1], first[0]]);
+      const clickedPoint: L.Point = this.map.latLngToContainerPoint(event.latlng);
       if (firstPoint.distanceTo(clickedPoint) <= 12) {
         if (this.drawingCoordinates.length >= 3) {
           this.finishDrawing();
@@ -638,7 +607,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    const previous = this.drawingCoordinates[this.drawingCoordinates.length - 1];
+    const previous: number[] | undefined = this.drawingCoordinates[this.drawingCoordinates.length - 1];
     if (previous && this.map.distance(
         [previous[1], previous[0]],
         event.latlng
@@ -709,15 +678,15 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const ring = this.drawingCoordinates.map((position) =>
+    const ring: number[][] = this.drawingCoordinates.map((position: number[]) =>
       this.transformPosition(position, WGS84, this.sourceCrs!).slice(0, 2));
-    const first = ring[0];
-    const last = ring[ring.length - 1];
+    const first: number[] = ring[0];
+    const last: number[] = ring[ring.length - 1];
     if (first[0] !== last[0] || first[1] !== last[1]) {
       ring.push(first.slice());
     }
 
-    const newFeature = {
+    const newFeature: GeoJsonData["features"][number] = {
       type: "Feature" as const,
       properties: { name: this.t("features.newPolygon") },
       geometry: {
@@ -763,7 +732,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private deleteSelectedPolygon(): void {
     if (this.selectedFeatureIndex === null || !this.sourceData) return;
-    const deletedFeature = this.sourceData.features[this.selectedFeatureIndex];
+    const deletedFeature: GeoJsonData["features"][number] = this.sourceData.features[this.selectedFeatureIndex];
     if (!deletedFeature || !this.isPolygonGeometry(deletedFeature.geometry)) return;
 
     this.sourceData.features.splice(this.selectedFeatureIndex, 1);
@@ -794,15 +763,15 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.moving = false;
       this.selectedFeatureIndex = null;
       this.areaUnit = "m2"; // Reset to default unit when loading new file
-      const areaUnitSelect = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
+      const areaUnitSelect: HTMLSelectElement | null = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
       if (areaUnitSelect) {
         areaUnitSelect.value = "m2";
       }
       this.setActionsMenuOpen(true);
 
-      const fileName = this.elementRef.nativeElement.querySelector("#file-name");
-      const crsLabel = this.elementRef.nativeElement.querySelector("#crs-label");
-      const exportButton = this.elementRef.nativeElement.querySelector("#export-button") as HTMLButtonElement;
+      const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
+      const crsLabel: HTMLElement | null = this.elementRef.nativeElement.querySelector("#crs-label");
+      const exportButton: HTMLButtonElement | null = this.elementRef.nativeElement.querySelector("#export-button") as HTMLButtonElement;
       if (fileName) fileName.textContent = file.name;
       if (crsLabel) crsLabel.textContent = projection.label;
       if (exportButton) exportButton.disabled = false;
@@ -847,9 +816,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private getProjection(crsName: string): { code: string; label: string } {
-    const normalized = crsName.toUpperCase();
-    const epsgMatch = normalized.match(/EPSG(?::|::|\/|[^0-9]+)(\d{4,5})$/);
-    const epsgCode = epsgMatch ? Number(epsgMatch[1]) : null;
+    const normalized: string = crsName.toUpperCase();
+    const epsgMatch: RegExpMatchArray | null = normalized.match(/EPSG(?::|::|\/|[^0-9]+)(\d{4,5})$/);
+    const epsgCode: number | null = epsgMatch ? Number(epsgMatch[1]) : null;
 
     if (normalized.includes("CRS84") || normalized.includes("CRS:84")) {
       return { code: WGS84, label: this.t("crs.crs84") };
@@ -865,16 +834,16 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       };
     }
 
-    const utmMatch = epsgCode === null
+    const utmMatch: RegExpMatchArray | null = epsgCode === null
       ? null
       : epsgCode.toString().match(/^(326|327)(\d{2})$/);
     if (utmMatch) {
-      const zone = Number(utmMatch[2]);
+      const zone: number = Number(utmMatch[2]);
       if (zone < 1 || zone > 60) {
         throw this.localizedError("errors.invalidUtmZone", { crs: crsName });
       }
-      const code = `EPSG:${epsgCode}`;
-      const hemisphere = utmMatch[1] === "327" ? " +south" : "";
+      const code: string = `EPSG:${epsgCode}`;
+      const hemisphere: string = utmMatch[1] === "327" ? " +south" : "";
       proj4.defs(code, `+proj=utm +zone=${zone}${hemisphere} +datum=WGS84 +units=m +no_defs +type=crs`);
       return {
         code,
@@ -890,7 +859,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private localizedError(key: string, parameters: TranslationParameters = {}): Error {
-    const error = new Error(this.t(key, parameters));
+    const error: Error = new Error(this.t(key, parameters));
     (error as any).translationKey = key;
     (error as any).translationParameters = parameters;
     return error;
@@ -901,7 +870,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
         !Number.isFinite(position[0]) || !Number.isFinite(position[1])) {
       throw this.localizedError("errors.invalidCoordinate");
     }
-    const [x, y] = fromCrs === toCrs
+    const [x, y]: number[] = fromCrs === toCrs
       ? [position[0], position[1]]
       : (proj4 as any)(fromCrs, toCrs, [position[0], position[1]]);
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
@@ -956,14 +925,14 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
     this.featureLayer.clearLayers();
     this.editLayer.clearLayers();
-    const displayData = this.toDisplayData(this.sourceData) as any;
+    const displayData: any = this.toDisplayData(this.sourceData) as any;
     this.featureLayer.addData(displayData);
 
     this.updateAreaDisplay();
 
-    this.featureLayer.eachLayer((layer) => {
-      const displayFeature = (layer as any).feature;
-      const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+    this.featureLayer.eachLayer((layer: L.Layer) => {
+      const displayFeature: any = (layer as any).feature;
+      const featureIndex: number | null | undefined = displayFeature && displayFeature._sourceFeatureIndex;
       if (typeof featureIndex !== "number" ||
           !this.isPolygonGeometry(this.sourceData!.features[featureIndex].geometry)) {
         return;
@@ -986,26 +955,26 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       }
 
       if (!this.moving && !this.drawing) {
-        (layer as L.Path).on("click", (event) => {
+        (layer as L.Path).on("click", (event: L.LeafletMouseEvent) => {
           if (event.originalEvent) {
             L.DomEvent.stopPropagation(event.originalEvent);
           }
-          this.selectPolygon(featureIndex);
+          this.selectPolygon(featureIndex as number);
         });
       }
     });
 
     if (this.moving) {
-      this.featureLayer.eachLayer((layer) => {
-        const displayFeature = (layer as any).feature;
-        const featureIndex = displayFeature && displayFeature._sourceFeatureIndex;
+      this.featureLayer.eachLayer((layer: L.Layer) => {
+        const displayFeature: any = (layer as any).feature;
+        const featureIndex: number | null | undefined = displayFeature && displayFeature._sourceFeatureIndex;
         if (typeof featureIndex !== "number" ||
             !this.isPolygonGeometry(this.sourceData!.features[featureIndex].geometry)) {
           return;
         }
 
         (layer as any).on("mousedown", (event: L.LeafletMouseEvent) =>
-          this.startPolygonDrag(event, layer as L.Polygon, featureIndex));
+          this.startPolygonDrag(event, layer as L.Polygon, featureIndex as number));
       });
     }
 
@@ -1015,7 +984,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     }
 
     if (fitBounds) {
-      const bounds = this.featureLayer.getBounds();
+      const bounds: L.LatLngBounds = this.featureLayer.getBounds();
       if (bounds.isValid()) {
         this.map.fitBounds(bounds.pad(0.18), { maxZoom: 17 });
       }
@@ -1040,11 +1009,11 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private updateRenderedPolygon(featureIndex: number): void {
     if (!this.sourceData || !this.featureLayer) return;
-    const geometry = this.sourceData.features[featureIndex].geometry;
+    const geometry: any = this.sourceData.features[featureIndex].geometry;
     if (!this.isPolygonGeometry(geometry)) return;
 
-    this.featureLayer.eachLayer((layer) => {
-      const displayFeature = (layer as any).feature;
+    this.featureLayer.eachLayer((layer: L.Layer) => {
+      const displayFeature: any = (layer as any).feature;
       if (displayFeature &&
           displayFeature._sourceFeatureIndex === featureIndex &&
           typeof (layer as any).setLatLngs === "function") {
@@ -1092,16 +1061,16 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private addPositionHandles(positions: any, isRing: boolean, featureIndex: number): void {
     if (!Array.isArray(positions) || positions.length === 0 || !this.editLayer) return;
-    const first = positions[0];
-    const last = positions[positions.length - 1];
-    const isClosed = isRing && positions.length > 1 &&
+    const first: number[] = positions[0];
+    const last: number[] = positions[positions.length - 1];
+    const isClosed: boolean = isRing && positions.length > 1 &&
       first[0] === last[0] && first[1] === last[1];
-    const end = isClosed ? positions.length - 1 : positions.length;
+    const end: number = isClosed ? positions.length - 1 : positions.length;
 
-    for (let index = 0; index < end; index += 1) {
-      const position = positions[index];
-      const [longitude, latitude] = this.transformPosition(position, this.sourceCrs!, WGS84);
-      const marker = L.marker([latitude, longitude], {
+    for (let index: number = 0; index < end; index += 1) {
+      const position: number[] = positions[index];
+      const [longitude, latitude]: number[] = this.transformPosition(position, this.sourceCrs!, WGS84);
+      const marker: L.Marker = L.marker([latitude, longitude], {
         draggable: true,
         keyboard: true,
         title: this.t("map.vertexTitle"),
@@ -1113,9 +1082,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
         })
       });
 
-      const updatePosition = (event: any) => {
-        const { lat, lng } = event.target.getLatLng();
-        const updated = this.transformPosition([lng, lat], WGS84, this.sourceCrs!);
+      const updatePosition = (event: any): void => {
+        const { lat, lng }: { lat: number; lng: number } = event.target.getLatLng();
+        const updated: number[] = this.transformPosition([lng, lat], WGS84, this.sourceCrs!);
         position[0] = updated[0];
         position[1] = updated[1];
         if (isClosed && index === 0) {
@@ -1126,7 +1095,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       };
 
       marker.on("drag", updatePosition);
-      marker.on("dragend", (event) => {
+      marker.on("dragend", (event: L.LeafletEvent) => {
         updatePosition(event);
         this.setStatus("status.vertexUpdated");
       });
@@ -1144,22 +1113,22 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     L.DomEvent.stopPropagation(event.originalEvent);
     event.originalEvent.preventDefault();
 
-    const sourceFeature = this.sourceData.features[featureIndex];
-    const originalGeometry = JSON.parse(JSON.stringify(sourceFeature.geometry));
-    const start = this.transformPosition(
+    const sourceFeature: GeoJsonData["features"][number] = this.sourceData.features[featureIndex];
+    const originalGeometry: any = JSON.parse(JSON.stringify(sourceFeature.geometry));
+    const start: number[] = this.transformPosition(
       [event.latlng.lng, event.latlng.lat],
       WGS84,
       this.sourceCrs!
     );
-    const mapWasDragging = this.map.dragging.enabled();
-    let draggedGeometry = originalGeometry;
+    const mapWasDragging: boolean = this.map.dragging.enabled();
+    let draggedGeometry: any = originalGeometry;
 
     this.map.dragging.disable();
 
-    const onMouseMove = (mouseEvent: MouseEvent) => {
+    const onMouseMove = (mouseEvent: MouseEvent): void => {
       if (!this.map) return;
-      const pointer = this.map.mouseEventToLatLng(mouseEvent);
-      const current = this.transformPosition(
+      const pointer: L.LatLng = this.map.mouseEventToLatLng(mouseEvent);
+      const current: number[] = this.transformPosition(
         [pointer.lng, pointer.lat],
         WGS84,
         this.sourceCrs!
@@ -1169,11 +1138,11 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
         current[0] - start[0],
         current[1] - start[1]
       );
-      const latlngs = this.toLeafletLatLngs(draggedGeometry.coordinates);
+      const latlngs: any = this.toLeafletLatLngs(draggedGeometry.coordinates);
       layer.setLatLngs(Array.isArray(latlngs) ? latlngs as L.LatLngExpression[] : [latlngs as L.LatLngExpression]);
     };
 
-    const finishDrag = () => {
+    const finishDrag = (): void => {
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", finishDrag);
       window.removeEventListener("blur", finishDrag);
@@ -1219,7 +1188,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.map.getContainer().classList.toggle("move-mode", this.moving);
     this.map.getContainer().classList.toggle("draw-mode", this.drawing);
 
-    const mapHint = this.elementRef.nativeElement.querySelector("#map-hint");
+    const mapHint: HTMLElement | null = this.elementRef.nativeElement.querySelector("#map-hint");
     if (mapHint) {
       if (this.drawing) {
         mapHint.textContent = this.t("map.hintDrawing");
@@ -1239,8 +1208,8 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private displayFeatureName(feature: any, index: number): string {
     if (this.generatedFeatures.has(feature)) return this.t("features.newPolygon");
-    const properties = feature.properties || {};
-    const name = properties.name || properties.id;
+    const properties: Record<string, any> = feature.properties || {};
+    const name: any = properties["name"] || properties["id"];
     return typeof name === "string" || typeof name === "number"
       ? String(name)
       : this.t("features.polygonNumber", { number: index + 1 });
@@ -1248,11 +1217,11 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private renderFeatureList(): void {
     if (!this.sourceData) return;
-    const featureCount = this.elementRef.nativeElement.querySelector("#feature-count");
-    const featureList = this.elementRef.nativeElement.querySelector("#feature-list");
+    const featureCount: HTMLElement | null = this.elementRef.nativeElement.querySelector("#feature-count");
+    const featureList: HTMLElement | null = this.elementRef.nativeElement.querySelector("#feature-list");
     if (!featureCount || !featureList) return;
 
-    const features = this.sourceData.features;
+    const features: GeoJsonData["features"] = this.sourceData.features;
     featureCount.textContent = this.t(
       features.length === 1 ? "features.countOne" : "features.countMany",
       { count: features.length }
@@ -1260,20 +1229,20 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     featureList.replaceChildren();
 
     if (features.length === 0) {
-      const empty = document.createElement("p");
+      const empty: HTMLParagraphElement = document.createElement("p");
       empty.className = "empty-state";
       empty.textContent = this.t("features.emptyFile");
       featureList.append(empty);
       return;
     }
 
-    features.slice(0, 12).forEach((feature, index) => {
-      const item = document.createElement("div");
+    features.slice(0, 12).forEach((feature: GeoJsonData["features"][number], index: number) => {
+      const item: HTMLDivElement = document.createElement("div");
       item.className = "feature-item";
-      const name = document.createElement("span");
+      const name: HTMLSpanElement = document.createElement("span");
       name.className = "feature-name";
       name.textContent = this.displayFeatureName(feature, index);
-      const type = document.createElement("span");
+      const type: HTMLSpanElement = document.createElement("span");
       type.className = "feature-type";
       type.textContent = feature.geometry
         ? this.t(`features.geometry.${feature.geometry.type}`)
@@ -1283,7 +1252,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     });
 
     if (features.length > 12) {
-      const more = document.createElement("p");
+      const more: HTMLParagraphElement = document.createElement("p");
       more.className = "empty-state";
       more.textContent = this.t("features.more", { count: features.length - 12 });
       featureList.append(more);
@@ -1291,19 +1260,19 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private calculatePolygonArea(rings: any[][][]): number {
-    const earthRadius = 6371000;
+    const earthRadius: number = 6371000;
 
     function ringArea(coords: number[][]): number {
       if (coords.length < 3) return 0;
 
-      let total = 0;
-      for (let i = 0; i < coords.length; i++) {
-        const [lng1, lat1] = coords[i];
-        const [lng2, lat2] = coords[(i + 1) % coords.length];
+      let total: number = 0;
+      for (let i: number = 0; i < coords.length; i++) {
+        const [lng1, lat1]: number[] = coords[i];
+        const [lng2, lat2]: number[] = coords[(i + 1) % coords.length];
 
-        const lat1Rad = (lat1 * Math.PI) / 180;
-        const lat2Rad = (lat2 * Math.PI) / 180;
-        const lngDiffRad = ((lng2 - lng1) * Math.PI) / 180;
+        const lat1Rad: number = (lat1 * Math.PI) / 180;
+        const lat2Rad: number = (lat2 * Math.PI) / 180;
+        const lngDiffRad: number = ((lng2 - lng1) * Math.PI) / 180;
 
         total += lngDiffRad * (2 + Math.sin(lat1Rad) + Math.sin(lat2Rad));
       }
@@ -1311,9 +1280,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       return Math.abs((total * earthRadius * earthRadius) / 2);
     }
 
-    let area = 0;
-    rings.forEach((ring, index) => {
-      const ringAreaValue = ringArea(ring);
+    let area: number = 0;
+    rings.forEach((ring: any[][], index: number) => {
+      const ringAreaValue: number = ringArea(ring);
       area += index === 0 ? ringAreaValue : -ringAreaValue;
     });
 
@@ -1321,11 +1290,11 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private updateAreaDisplay(): void {
-    const areaValue = this.elementRef.nativeElement.querySelector("#area-value");
-    const areaUnitSelect = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
+    const areaValue: HTMLElement | null = this.elementRef.nativeElement.querySelector("#area-value");
+    const areaUnitSelect: HTMLSelectElement | null = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
     if (!this.sourceData || !areaValue) return;
 
-    const polygonFeatures = this.sourceData.features.filter((feature) =>
+    const polygonFeatures: GeoJsonData["features"] = this.sourceData.features.filter((feature: GeoJsonData["features"][number]) =>
       this.isPolygonGeometry(feature.geometry)
     );
 
@@ -1334,10 +1303,10 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    let totalAreaM2 = 0;
+    let totalAreaM2: number = 0;
 
-    polygonFeatures.forEach((feature) => {
-      const geometry = this.transformGeometry(feature.geometry, this.sourceCrs!, WGS84);
+    polygonFeatures.forEach((feature: GeoJsonData["features"][number]) => {
+      const geometry: any = this.transformGeometry(feature.geometry, this.sourceCrs!, WGS84);
 
       if (geometry.type === "Polygon") {
         totalAreaM2 += this.calculatePolygonArea(geometry.coordinates);
@@ -1356,9 +1325,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    let displayValue;
+    let displayValue: string;
     if (this.areaUnit === "ha") {
-      const hectares = totalAreaM2 / 10000;
+      const hectares: number = totalAreaM2 / 10000;
       displayValue = `${hectares.toLocaleString(undefined, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -1375,22 +1344,22 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
   private async exportGeoJson(): Promise<void> {
     if (!this.sourceData) return;
-    const output = {
+    const output: GeoJsonData = {
       ...this.sourceData,
       crs: this.sourceData.crs || {
         type: "name",
-        properties: { name: this.sourceCrsName }
+        properties: { name: this.sourceCrsName! }
       }
     };
-    const contents = `${JSON.stringify(output, null, 2)}\n`;
+    const contents: string = `${JSON.stringify(output, null, 2)}\n`;
 
-    const fileNameElement = this.elementRef.nativeElement.querySelector("#file-name");
-    const filename = `${fileNameElement?.textContent.replace(/\.(geo)?json$/i, "") || "geojson"}-${this.t("export.editedSuffix")}.geojson`;
+    const fileNameElement: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
+    const filename: string = `${fileNameElement?.textContent.replace(/\.(geo)?json$/i, "") || "geojson"}-${this.t("export.editedSuffix")}.geojson`;
 
     try {
-      const desktopWindow = window as TranslationBridgeWindow;
+      const desktopWindow: TranslationBridgeWindow = window as TranslationBridgeWindow;
       if (desktopWindow.desktop && typeof desktopWindow.desktop.saveGeoJson === "function") {
-        const result = await desktopWindow.desktop.saveGeoJson({
+        const result: { canceled?: boolean } | null = await desktopWindow.desktop.saveGeoJson({
           filename,
           contents,
           dialogTitle: this.t("export.dialogTitle")
@@ -1403,9 +1372,9 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
         return;
       }
 
-      const blob = new Blob([contents], { type: "application/geo+json" });
-      const url = URL.createObjectURL(blob);
-      const download = document.createElement("a");
+      const blob: Blob = new Blob([contents], { type: "application/geo+json" });
+      const url: string = URL.createObjectURL(blob);
+      const download: HTMLAnchorElement = document.createElement("a");
       download.href = url;
       download.download = filename;
       document.body.append(download);
@@ -1421,8 +1390,8 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private refreshLocalizedMapUi(): void {
     if (!this.map) return;
 
-    const zoomInButton = this.map.getContainer().querySelector(".leaflet-control-zoom-in") as HTMLElement;
-    const zoomOutButton = this.map.getContainer().querySelector(".leaflet-control-zoom-out") as HTMLElement;
+    const zoomInButton: HTMLElement | null = this.map.getContainer().querySelector(".leaflet-control-zoom-in") as HTMLElement;
+    const zoomOutButton: HTMLElement | null = this.map.getContainer().querySelector(".leaflet-control-zoom-out") as HTMLElement;
     if (zoomInButton) {
       zoomInButton.title = this.t("map.zoomIn");
       zoomInButton.setAttribute("aria-label", this.t("map.zoomIn"));
@@ -1445,13 +1414,13 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.deletePolygonButton.setAttribute("aria-label", this.t("map.deletePolygon"));
     }
 
-    const fileName = this.elementRef.nativeElement.querySelector("#file-name");
-    const newMapCreated = fileName && fileName.textContent === this.t("features.newPolygon");
+    const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
+    const newMapCreated: boolean = Boolean(fileName && fileName.textContent === this.t("features.newPolygon"));
     if (fileName && newMapCreated) fileName.textContent = this.t("upload.newMap");
 
     if (this.polygonActionsMenu) {
-      const h2 = this.polygonActionsMenu.querySelector("h2");
-      const hint = this.polygonActionsMenu.querySelector(".map-action-hint");
+      const h2: HTMLElement | null = this.polygonActionsMenu.querySelector("h2");
+      const hint: HTMLElement | null = this.polygonActionsMenu.querySelector(".map-action-hint");
       if (h2) h2.textContent = this.t("map.actions.title");
       if (hint) hint.textContent = this.t("map.drawHint");
     }

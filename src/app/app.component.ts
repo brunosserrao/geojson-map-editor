@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation } from "@angular/core";
-import { MapaComponent } from "./compoments/mapa/mapa.component";
+import { MapaComponent } from "./compoments";
 
 @Component({
   selector: "app-root",

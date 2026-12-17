@@ -1,0 +1,1 @@
+export type Language = "en" | "pt-AO" | "pt-BR" | "pt-PT" | "fr";

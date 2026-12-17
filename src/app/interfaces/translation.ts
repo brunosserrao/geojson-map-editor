@@ -1,0 +1,1 @@
+export type TranslationParameters = Record<string, string | number>;
