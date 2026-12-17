@@ -51,9 +51,8 @@ test("all locale catalogs contain the same keys and interpolation parameters", (
 test("UI translation references exist in the locale catalogs", () => {
   const projectDirectory = path.join(__dirname, "..");
   const files = [
-    path.join(projectDirectory, "src", "app", "mapa", "mapa-editor.js"),
-    path.join(projectDirectory, "src", "app", "mapa", "mapa.component.html"),
-    path.join(projectDirectory, "src", "app", "mapa", "mapa.component.ts"),
+    path.join(projectDirectory, "src", "app", "compoments", "mapa", "mapa.component.html"),
+    path.join(projectDirectory, "src", "app", "compoments", "mapa", "mapa.component.ts"),
     path.join(projectDirectory, "src", "app", "app.component.html"),
     path.join(projectDirectory, "src", "app", "app.component.ts")
   ];
