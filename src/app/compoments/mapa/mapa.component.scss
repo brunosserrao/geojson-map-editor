@@ -1,0 +1,916 @@
+// ===================================
+// Variables
+// ===================================
+$font-family-primary: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+
+// Colors
+$color-primary: #237b55;
+$color-primary-dark: #1c6245;
+$color-muted: #748179;
+$color-border: #e6ebe7;
+$color-text: #17251f;
+$color-white: #fff;
+$color-green-light: #edf5ef;
+$color-green-lighter: #edf6f1;
+$color-gray-light: #f7f9f7;
+$color-error: #b74242;
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 20px;
+
+// Border radius
+$radius-sm: 5px;
+$radius-md: 8px;
+$radius-lg: 10px;
+$radius-xl: 11px;
+$radius-2xl: 13px;
+
+// Shadows
+$shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.25);
+$shadow-md: 0 4px 12px rgba(35, 54, 43, 0.08);
+$shadow-lg: 0 8px 24px rgba(35, 54, 43, 0.16);
+
+// Breakpoints
+$breakpoint-sm: 420px;
+$breakpoint-md: 850px;
+
+// ===================================
+// Mixins
+// ===================================
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin button-reset {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+@mixin focus-visible {
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+@mixin disabled-state {
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+// ===================================
+// Mixins
+// ===================================
+
+// ===================================
+// Brand Section
+// ===================================
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  > div {
+    min-width: 0;
+  }
+}
+
+.brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  background: $color-white;
+  border: 1px solid #e3e9e5;
+  border-radius: $radius-2xl;
+  box-shadow: $shadow-md;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: $color-muted;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+h1 {
+  margin: 0;
+  font-family: $font-family-primary;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+// ===================================
+// Language Picker
+// ===================================
+.language-picker {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-left: auto;
+}
+
+.language-picker-trigger {
+  @include flex-center;
+  gap: $spacing-xs;
+  max-width: 180px;
+  padding: $spacing-xs 6px;
+  color: #34443a;
+  font-size: 10px;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  cursor: pointer;
+  @include focus-visible;
+}
+
+.language-picker-current {
+  @include text-ellipsis;
+}
+
+.language-picker-caret {
+  width: 6px;
+  height: 6px;
+  margin: -3px 1px 0 2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.language-picker .fi {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  border-radius: 2px;
+
+  // Flag icons
+  &-us {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/us.svg");
+  }
+
+  &-br {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/br.svg");
+  }
+
+  &-pt {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/pt.svg");
+  }
+
+  &-ao {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/ao.svg");
+  }
+
+  &-fr {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/fr.svg");
+  }
+}
+
+.language-options {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(230px, calc(100vw - 24px));
+  padding: $spacing-xs;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+}
+
+.language-option {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  color: #34443a;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: $radius-sm;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    background: $color-green-light;
+  }
+
+  &.is-active {
+    color: $color-primary-dark;
+    font-weight: 700;
+  }
+}
+
+// ===================================
+// Typography & Common
+// ===================================
+h2,
+p {
+  margin-top: 0;
+}
+
+.meta-label {
+  color: $color-muted;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+// ===================================
+// Sections
+// ===================================
+.intro {
+  margin: 37px 0 28px;
+
+  h2 {
+    margin-bottom: $spacing-sm;
+    font-family: $font-family-primary;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+  }
+
+  p {
+    margin-bottom: 0;
+    color: $color-muted;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.upload-card,
+.edit-card,
+.details-card,
+.area-card {
+  padding: 19px 0;
+  border-top: 1px solid $color-border;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  h2 {
+    margin: 2px 0 $spacing-xs * 1.5;
+    font-family: $font-family-primary;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin-bottom: 0;
+    color: $color-muted;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+}
+
+.step-number {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: $color-primary;
+  font-size: 10px;
+  font-weight: 700;
+  background: $color-green-lighter;
+  border-radius: 9px;
+}
+
+// ===================================
+// Upload Section
+// ===================================
+#file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.upload-button,
+.export-button {
+  @include flex-center;
+  width: 100%;
+  min-height: 42px;
+  border-radius: $radius-lg;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.upload-button {
+  gap: 9px;
+  color: $color-white;
+  font-size: 12px;
+  font-weight: 600;
+  background: $color-primary;
+
+  &:hover {
+    background: $color-primary-dark;
+  }
+
+  span {
+    font-size: 18px;
+    line-height: 1;
+  }
+}
+
+.file-name {
+  max-width: 100%;
+  margin: 9px 0 0;
+  overflow: hidden;
+  color: $color-muted;
+  font-size: 10px;
+  @include text-ellipsis;
+}
+
+// ===================================
+// Recent Maps History
+// ===================================
+.recent-card {
+  @extend .upload-card;
+}
+
+.recent-list {
+  display: grid;
+  gap: $spacing-sm;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm;
+  background: $color-gray-light;
+  border-radius: $radius-md;
+  transition: background 150ms ease;
+
+  &:hover {
+    background: darken($color-gray-light, 3%);
+  }
+}
+
+.recent-load {
+  @include button-reset;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.recent-name {
+  @include text-ellipsis;
+  font-size: 11px;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.recent-date {
+  font-size: 9px;
+  color: $color-muted;
+}
+
+.recent-delete {
+  @include button-reset;
+  @include flex-center;
+  width: 20px;
+  height: 20px;
+  color: $color-muted;
+  font-size: 18px;
+  border-radius: 50%;
+  transition: all 150ms ease;
+
+  &:hover {
+    color: $color-error;
+    background: rgba($color-error, 0.1);
+  }
+}
+
+// ===================================
+// CRS Section
+// ===================================
+.crs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: $spacing-lg;
+  padding-top: 14px;
+  border-top: 1px solid #f0f2f0;
+
+  div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  strong {
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    @include text-ellipsis;
+  }
+}
+
+.crs-icon {
+  color: $color-primary;
+  font-size: 19px;
+}
+
+// ===================================
+// Features Section
+// ===================================
+.details-card {
+  flex: 1;
+
+  .section-heading {
+    margin-bottom: 10px;
+  }
+}
+
+.feature-list {
+  display: grid;
+  gap: 7px;
+}
+
+.feature-item {
+  @include flex-between;
+  gap: 10px;
+  padding: 9px 10px;
+  background: $color-gray-light;
+  border-radius: $radius-md;
+}
+
+.feature-name {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  @include text-ellipsis;
+}
+
+.feature-type {
+  flex-shrink: 0;
+  color: $color-muted;
+  font-size: 9px;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 10px;
+  color: #849087;
+  font-size: 10px;
+  line-height: 1.6;
+  background: $color-gray-light;
+  border-radius: $radius-md;
+}
+
+// ===================================
+// Area Section
+// ===================================
+.area-card .section-heading {
+  margin-bottom: $spacing-md;
+}
+
+.area-display {
+  display: grid;
+  gap: $spacing-md;
+}
+
+.area-row {
+  @include flex-center;
+  gap: 10px;
+  padding: $spacing-md;
+  background: $color-gray-light;
+  border-radius: $radius-md;
+}
+
+.area-icon {
+  flex: 0 0 auto;
+  @include flex-center;
+  width: 24px;
+  height: 24px;
+  color: $color-primary;
+  font-size: 16px;
+  background: $color-green-lighter;
+  border-radius: 6px;
+}
+
+.area-content {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    @include text-ellipsis;
+  }
+}
+
+.area-unit-selector {
+  @include flex-center;
+  gap: $spacing-sm;
+}
+
+.area-unit-label {
+  color: $color-muted;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.area-unit-select {
+  flex: 1;
+  padding: 6px 10px;
+  color: $color-text;
+  font-size: 11px;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: 6px;
+  cursor: pointer;
+  @include focus-visible;
+}
+
+// ===================================
+// Sidebar Footer
+// ===================================
+.sidebar-footer {
+  padding-top: 15px;
+  border-top: 1px solid $color-border;
+}
+
+#status-message {
+  min-height: 16px;
+  margin-bottom: 10px;
+  color: $color-muted;
+  font-size: 10px;
+  line-height: 1.5;
+
+  &.is-error {
+    color: $color-error;
+  }
+}
+
+.load-error {
+  margin: $spacing-sm 0 0;
+  color: $color-error;
+  font-size: 10px;
+}
+
+.export-button {
+  justify-content: space-between;
+  padding: 0 14px;
+  color: $color-white;
+  font-size: 12px;
+  font-weight: 600;
+  background: #1e3027;
+  border: 0;
+
+  span {
+    font-size: 16px;
+  }
+
+  &:not(:disabled):hover {
+    background: $color-primary-dark;
+  }
+
+  @include disabled-state;
+}
+
+// ===================================
+// Map Toolbar & Legend
+// ===================================
+.map-toolbar {
+  position: absolute;
+  z-index: 500;
+  top: $spacing-xl;
+  left: $spacing-xl;
+  max-width: calc(100% - 40px);
+  padding: $spacing-md 15px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(225, 232, 227, 0.9);
+  border-radius: $radius-xl;
+  box-shadow: 0 5px 18px rgba(35, 54, 43, 0.09);
+  pointer-events: none;
+
+  p {
+    margin: $spacing-xs 0 0;
+    color: #7a867e;
+    font-size: 10px;
+  }
+}
+
+.map-title {
+  @include flex-center;
+  gap: 7px;
+  color: #45554b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  background: #45a875;
+  border-radius: 50%;
+}
+
+// ===================================
+// Leaflet Customizations
+// ===================================
+.leaflet-container {
+  font-family: $font-family-primary;
+
+  &.move-mode .leaflet-interactive {
+    cursor: move;
+  }
+
+  &.draw-mode,
+  &.draw-mode .leaflet-interactive {
+    cursor: crosshair;
+  }
+}
+
+.leaflet-bar a {
+  &.leaflet-control-zoom-center,
+  &.leaflet-control-zoom-action {
+    @include flex-center;
+  }
+}
+
+.leaflet-control-zoom-action {
+  &.leaflet-disabled {
+    pointer-events: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.leaflet-control-zoom-center.is-disabled {
+  cursor: default;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+// ===================================
+// Polygon Actions
+// ===================================
+.leaflet-control-polygon-actions {
+  position: relative;
+}
+
+.polygon-actions-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  place-items: center;
+  color: #34443a;
+  background: $color-white;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: $radius-sm;
+  box-shadow: $shadow-sm;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    color: $color-primary-dark;
+    background: #f0f7f3;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+}
+
+.polygon-actions-menu {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  width: 250px;
+  padding: 13px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #e1e8e3;
+  border-radius: $radius-xl;
+  box-shadow: 0 8px 26px rgba(35, 54, 43, 0.18);
+
+  &[hidden] {
+    display: none;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    color: #28382f;
+    font-family: $font-family-primary;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.map-action-button {
+  @include flex-center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0 9px;
+  color: #526058;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  background: $color-white;
+  border: 1px solid #e4e9e5;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover:not(:disabled) {
+    background: #f6f9f7;
+    border-color: #b6cabb;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &.is-active {
+    color: $color-primary-dark;
+    background: #f0f7f3;
+    border-color: #b6d4c2;
+
+    .edit-indicator {
+      background: #36a06d;
+      box-shadow: 0 0 0 3px #dcefe4;
+    }
+
+    .move-indicator {
+      color: $color-primary-dark;
+    }
+  }
+
+  &.is-danger {
+    color: #a53e3e;
+    border-color: #efdada;
+
+    &:hover:not(:disabled) {
+      background: #fff5f5;
+      border-color: #e4baba;
+    }
+  }
+
+  &.is-primary {
+    justify-content: center;
+    color: $color-white;
+    background: $color-primary;
+    border-color: $color-primary;
+
+    &:hover:not(:disabled) {
+      background: $color-primary-dark;
+    }
+  }
+
+  .edit-indicator {
+    flex: 0 0 8px;
+  }
+}
+
+.map-action-hint {
+  margin: $spacing-sm 2px 3px;
+  color: $color-muted;
+  font-size: 10px;
+  line-height: 1.5;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.map-drawing-actions {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid $color-border;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .map-action-hint {
+    margin-top: 0;
+  }
+}
+
+.move-indicator {
+  color: $color-primary;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.edit-indicator {
+  width: 8px;
+  height: 8px;
+  background: #b5c0b9;
+  border-radius: 50%;
+}
+
+// ===================================
+// Vertex Marker
+// ===================================
+.vertex-marker {
+  display: block;
+  width: 12px !important;
+  height: 12px !important;
+  background: $color-white;
+  border: 2px solid $color-primary;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgba(20, 60, 39, 0.35);
+}
+
+// ===================================
+// Responsive Design
+// ===================================
+@media (max-width: $breakpoint-md) {
+  .intro {
+    margin: 24px 0 18px;
+  }
+
+  .details-card {
+    flex: none;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .map-toolbar {
+    top: $spacing-md;
+    left: $spacing-md;
+  }
+
+}

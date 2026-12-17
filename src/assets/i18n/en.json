@@ -58,6 +58,11 @@
     "unit": "Unit",
     "hectare": "hectares"
   },
+  "history": {
+    "title": "Recent files",
+    "description": "Load a previously saved file",
+    "delete": "Remove from history"
+  },
   "status": {
     "initial": "Draw a polygon on the map or open a GeoJSON file.",
     "selected": "Polygon selected. Use the delete button on the map control.",
@@ -77,6 +82,7 @@
     "editEnabled": "Editing enabled. Select a polygon or drag its vertices.",
     "editDisabled": "Editing disabled.",
     "moveEnabled": "Move mode enabled. Drag a polygon to change its position.",
+    "mapDeleted": "Map removed from history.",
     "moveDisabled": "Polygon move mode disabled."
   },
   "export": {
@@ -130,6 +136,8 @@
     "invalidJson": "The selected file is not valid JSON.",
     "openFile": "The selected file could not be opened.",
     "export": "GeoJSON export failed.",
-    "unexpected": "An unexpected error occurred."
+    "unexpected": "An unexpected error occurred.",
+    "fileNotFound": "The file was not found in history.",
+    "deleteMap": "Failed to delete the map from history."
   }
 }
