@@ -41,7 +41,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private drawingCoordinates: number[][] = [];
   private drawingCursor: L.LatLng | null = null;
   private selectedFeatureIndex: number | null = null;
-  private actionsMenuOpen = false;
   private readonly generatedFeatures = new WeakSet<object>();
 
   // Recent maps history
@@ -51,15 +50,10 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private centerPolygonButton: HTMLAnchorElement | null = null;
   private drawPolygonButton: HTMLAnchorElement | null = null;
   private deletePolygonButton: HTMLAnchorElement | null = null;
-  private polygonActionsToggle: HTMLElement | null = null;
-  private polygonActionsMenu: HTMLElement | null = null;
-  private editToggle: HTMLButtonElement | null = null;
-  private editLabel: HTMLElement | null = null;
-  private moveToggle: HTMLButtonElement | null = null;
-  private moveLabel: HTMLElement | null = null;
-  private drawingActions: HTMLElement | null = null;
-  private finishDrawingButton: HTMLButtonElement | null = null;
-  private cancelDrawingButton: HTMLButtonElement | null = null;
+  private editPolygonButton: HTMLAnchorElement | null = null;
+  private movePolygonButton: HTMLAnchorElement | null = null;
+  private finishDrawingButton: HTMLAnchorElement | null = null;
+  private cancelDrawingButton: HTMLAnchorElement | null = null;
 
   private viewReady = false;
   private translationsReady = false;
@@ -237,63 +231,88 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
           }
         });
 
+        component.editPolygonButton = L.DomUtil.create(
+          "a",
+          "leaflet-control-zoom-action map-action-icon leaflet-draw-edit-edit",
+          drawToolsContainer
+        );
+        component.editPolygonButton.href = "#";
+        component.editPolygonButton.title = component.t("map.editEnable");
+        component.editPolygonButton.setAttribute("role", "button");
+        component.editPolygonButton.setAttribute("aria-label", component.t("map.editEnable"));
+        L.DomEvent.disableClickPropagation(component.editPolygonButton);
+        L.DomEvent.on(component.editPolygonButton, "click", L.DomEvent.preventDefault);
+        L.DomEvent.on(component.editPolygonButton, "click", () => {
+          if (component.editPolygonButton && component.editPolygonButton.getAttribute("aria-disabled") !== "true") {
+            component.toggleEdit();
+          }
+        });
+
+        component.movePolygonButton = L.DomUtil.create(
+          "a",
+          "leaflet-control-zoom-action map-action-icon",
+          drawToolsContainer
+        );
+        component.movePolygonButton.href = "#";
+        component.movePolygonButton.title = component.t("map.moveEnable");
+        component.movePolygonButton.setAttribute("role", "button");
+        component.movePolygonButton.setAttribute("aria-label", component.t("map.moveEnable"));
+        component.movePolygonButton.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>';
+        L.DomEvent.disableClickPropagation(component.movePolygonButton);
+        L.DomEvent.on(component.movePolygonButton, "click", L.DomEvent.preventDefault);
+        L.DomEvent.on(component.movePolygonButton, "click", () => {
+          if (component.movePolygonButton && component.movePolygonButton.getAttribute("aria-disabled") !== "true") {
+            component.toggleMove();
+          }
+        });
+
+        component.finishDrawingButton = L.DomUtil.create(
+          "a",
+          "leaflet-control-zoom-action map-action-icon",
+          drawToolsContainer
+        );
+        component.finishDrawingButton.href = "#";
+        component.finishDrawingButton.title = component.t("map.finishDrawing");
+        component.finishDrawingButton.setAttribute("role", "button");
+        component.finishDrawingButton.setAttribute("aria-label", component.t("map.finishDrawing"));
+        component.finishDrawingButton.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg>';
+        component.finishDrawingButton.hidden = true;
+        L.DomEvent.disableClickPropagation(component.finishDrawingButton);
+        L.DomEvent.on(component.finishDrawingButton, "click", L.DomEvent.preventDefault);
+        L.DomEvent.on(component.finishDrawingButton, "click", () => {
+          if (component.finishDrawingButton && component.finishDrawingButton.getAttribute("aria-disabled") !== "true") {
+            component.finishDrawing();
+          }
+        });
+
+        component.cancelDrawingButton = L.DomUtil.create(
+          "a",
+          "leaflet-control-zoom-action map-action-icon",
+          drawToolsContainer
+        );
+        component.cancelDrawingButton.href = "#";
+        component.cancelDrawingButton.title = component.t("map.cancelDrawing");
+        component.cancelDrawingButton.setAttribute("role", "button");
+        component.cancelDrawingButton.setAttribute("aria-label", component.t("map.cancelDrawing"));
+        component.cancelDrawingButton.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        component.cancelDrawingButton.hidden = true;
+        L.DomEvent.disableClickPropagation(component.cancelDrawingButton);
+        L.DomEvent.on(component.cancelDrawingButton, "click", L.DomEvent.preventDefault);
+        L.DomEvent.on(component.cancelDrawingButton, "click", () => {
+          component.cancelDrawing();
+        });
+
         return container;
       }
     });
 
     new (ZoomAndCenterControl as any)({ position: "bottomright" }).addTo(this.map!);
-
-    const PolygonActionsControl: any = L.Control.extend({
-      onAdd() {
-        const container: HTMLElement = L.DomUtil.create("div", "leaflet-control-polygon-actions");
-        container.innerHTML = `
-          <button id="polygon-actions-toggle" class="polygon-actions-toggle" type="button"
-            aria-expanded="false" aria-controls="polygon-actions-menu" aria-label="${component.t("map.actions.open")}"
-            title="${component.t("map.actions.title")}">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <div id="polygon-actions-menu" class="polygon-actions-menu" hidden>
-            <h2>${component.t("map.actions.title")}</h2>
-            <button id="edit-toggle" class="map-action-button" type="button" disabled>
-              <span class="edit-indicator" aria-hidden="true"></span>
-              <span id="edit-label">${component.t("map.editEnable")}</span>
-            </button>
-            <button id="move-toggle" class="map-action-button" type="button" disabled>
-              <span class="move-indicator" aria-hidden="true">↔</span>
-              <span id="move-label">${component.t("map.moveEnable")}</span>
-            </button>
-            <div id="drawing-actions" class="map-drawing-actions" hidden>
-              <p class="map-action-hint">${component.t("map.drawHint")}</p>
-              <button id="finish-drawing-button" class="map-action-button is-primary" type="button" disabled>
-                ${component.t("map.finishDrawing")}
-              </button>
-              <button id="cancel-drawing-button" class="map-action-button" type="button">
-                ${component.t("map.cancelDrawing")}
-              </button>
-            </div>
-          </div>
-        `;
-
-        L.DomEvent.disableClickPropagation(container);
-        L.DomEvent.disableScrollPropagation(container);
-        return container;
-      }
-    });
-
-    new (PolygonActionsControl as any)({ position: "topright" }).addTo(this.map!);
   }
 
   private setupEventListeners(root: HTMLElement): void {
-    this.polygonActionsToggle = root.querySelector("#polygon-actions-toggle");
-    this.polygonActionsMenu = root.querySelector("#polygon-actions-menu");
-    this.editToggle = root.querySelector("#edit-toggle");
-    this.editLabel = root.querySelector("#edit-label");
-    this.moveToggle = root.querySelector("#move-toggle");
-    this.moveLabel = root.querySelector("#move-label");
-    this.drawingActions = root.querySelector("#drawing-actions");
-    this.finishDrawingButton = root.querySelector("#finish-drawing-button");
-    this.cancelDrawingButton = root.querySelector("#cancel-drawing-button");
-
     const fileInput: HTMLInputElement | null = root.querySelector<HTMLInputElement>("#file-input");
     const exportButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>("#export-button");
 
@@ -304,70 +323,38 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    if (this.polygonActionsToggle) {
-      this.polygonActionsToggle.addEventListener("click", () => {
-        this.setActionsMenuOpen(!this.actionsMenuOpen);
-      });
-    }
-
-    if (this.editToggle) {
-      this.editToggle.addEventListener("click", () => {
-        if (!this.sourceData) return;
-        this.editing = !this.editing;
-        this.moving = false;
-        this.selectedFeatureIndex = null;
-        this.updateModeControls();
-        this.renderFeatures(false);
-        this.updateGeometryControls();
-        this.setStatus(this.editing ? "status.editEnabled" : "status.editDisabled");
-      });
-    }
-
-    if (this.moveToggle) {
-      this.moveToggle.addEventListener("click", () => {
-        if (!this.sourceData) return;
-        this.moving = !this.moving;
-        this.editing = false;
-        this.selectedFeatureIndex = null;
-        this.updateModeControls();
-        this.renderFeatures(false);
-        this.updateGeometryControls();
-        this.setStatus(this.moving ? "status.moveEnabled" : "status.moveDisabled");
-      });
-    }
-
-    if (this.finishDrawingButton) {
-      this.finishDrawingButton.addEventListener("click", () => this.finishDrawing());
-    }
-
-    if (this.cancelDrawingButton) {
-      this.cancelDrawingButton.addEventListener("click", () => this.cancelDrawing());
-    }
-
     if (exportButton) {
       exportButton.addEventListener("click", () => this.exportGeoJson());
     }
 
   }
 
-  private setActionsMenuOpen(open: boolean): void {
-    this.actionsMenuOpen = open;
-    if (this.polygonActionsMenu) {
-      this.polygonActionsMenu.hidden = !open;
-    }
-    if (this.polygonActionsToggle) {
-      this.polygonActionsToggle.setAttribute("aria-expanded", String(open));
-      this.polygonActionsToggle.setAttribute(
-        "aria-label",
-        this.t(open ? "map.actions.close" : "map.actions.open")
-      );
-    }
+  private toggleEdit(): void {
+    if (!this.sourceData) return;
+    this.editing = !this.editing;
+    this.moving = false;
+    this.selectedFeatureIndex = null;
+    this.updateModeControls();
+    this.renderFeatures(false);
+    this.updateGeometryControls();
+    this.setStatus(this.editing ? "status.editEnabled" : "status.editDisabled");
+  }
+
+  private toggleMove(): void {
+    if (!this.sourceData) return;
+    this.moving = !this.moving;
+    this.editing = false;
+    this.selectedFeatureIndex = null;
+    this.updateModeControls();
+    this.renderFeatures(false);
+    this.updateGeometryControls();
+    this.setStatus(this.moving ? "status.moveEnabled" : "status.moveDisabled");
   }
 
   private updateGeometryControls(): void {
     const hasPolygon: boolean = this.hasPolygonFeature();
-    if (this.editToggle) this.editToggle.disabled = !this.sourceData || this.drawing;
-    if (this.moveToggle) this.moveToggle.disabled = !hasPolygon || this.drawing;
+    this.updateZoomActionButton(this.editPolygonButton, !this.sourceData || this.drawing);
+    this.updateZoomActionButton(this.movePolygonButton, !hasPolygon || this.drawing);
     this.updateZoomActionButton(
       this.deletePolygonButton,
       this.selectedFeatureIndex === null
@@ -377,8 +364,12 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       hasPolygon || this.drawing,
       hasPolygon || this.drawing
     );
-    if (this.drawingActions) this.drawingActions.hidden = !this.drawing;
-    if (this.finishDrawingButton) this.finishDrawingButton.disabled = this.drawingCoordinates.length < 3;
+    this.updateZoomActionButton(
+      this.finishDrawingButton,
+      this.drawingCoordinates.length < 3,
+      !this.drawing
+    );
+    this.updateZoomActionButton(this.cancelDrawingButton, false, !this.drawing);
     this.updateCenterPolygonButton();
   }
 
@@ -388,6 +379,12 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     button.setAttribute("aria-disabled", String(disabled));
     button.classList.toggle("leaflet-disabled", disabled);
     button.tabIndex = disabled ? -1 : 0;
+  }
+
+  private setActionButtonLabel(button: HTMLAnchorElement | null, label: string): void {
+    if (!button) return;
+    button.title = label;
+    button.setAttribute("aria-label", label);
   }
 
   private updateCenterPolygonButton(): void {
@@ -451,7 +448,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     this.drawing = true;
     this.drawingCoordinates = [];
     this.drawingCursor = null;
-    this.setActionsMenuOpen(false);
     this.drawingPreview = L.layerGroup().addTo(this.map!);
     this.map!.doubleClickZoom.disable();
     this.map!.getContainer().classList.add("draw-mode");
@@ -634,7 +630,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.editing = false;
       this.moving = false;
       this.selectedFeatureIndex = null;
-      this.setActionsMenuOpen(true);
 
       const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
       const crsLabel: HTMLElement | null = this.elementRef.nativeElement.querySelector("#crs-label");
@@ -1044,14 +1039,17 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private updateModeControls(): void {
-    if (!this.map || !this.editToggle || !this.moveToggle || !this.editLabel || !this.moveLabel) return;
+    if (!this.map) return;
 
-    this.editToggle.classList.toggle("is-active", this.editing);
-    this.moveToggle.classList.toggle("is-active", this.moving);
-    this.editLabel.textContent = this.t(this.editing ? "map.editDisable" : "map.editEnable");
-    this.moveLabel.textContent = this.t(
-      this.moving ? "map.moveDisable" : "map.moveEnable"
+    this.editPolygonButton?.classList.toggle("is-active", this.editing);
+    this.movePolygonButton?.classList.toggle("is-active", this.moving);
+    this.setActionButtonLabel(this.editPolygonButton, this.t(this.editing ? "map.editDisable" : "map.editEnable"));
+    this.setActionButtonLabel(
+      this.movePolygonButton,
+      this.t(this.moving ? "map.moveDisable" : "map.moveEnable")
     );
+    this.setActionButtonLabel(this.finishDrawingButton, this.t("map.finishDrawing"));
+    this.setActionButtonLabel(this.cancelDrawingButton, this.t("map.cancelDrawing"));
     this.map.getContainer().classList.toggle("move-mode", this.moving);
     this.map.getContainer().classList.toggle("draw-mode", this.drawing);
 
@@ -1253,32 +1251,13 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       zoomOutButton.setAttribute("aria-label", this.t("map.zoomOut"));
     }
 
-    if (this.centerPolygonButton) {
-      this.centerPolygonButton.title = this.t("map.centerPolygon");
-      this.centerPolygonButton.setAttribute("aria-label", this.t("map.centerPolygon"));
-    }
-    if (this.drawPolygonButton) {
-      this.drawPolygonButton.title = this.t("map.drawPolygon");
-      this.drawPolygonButton.setAttribute("aria-label", this.t("map.drawPolygon"));
-    }
-    if (this.deletePolygonButton) {
-      this.deletePolygonButton.title = this.t("map.deletePolygon");
-      this.deletePolygonButton.setAttribute("aria-label", this.t("map.deletePolygon"));
-    }
+    this.setActionButtonLabel(this.centerPolygonButton, this.t("map.centerPolygon"));
+    this.setActionButtonLabel(this.drawPolygonButton, this.t("map.drawPolygon"));
+    this.setActionButtonLabel(this.deletePolygonButton, this.t("map.deletePolygon"));
 
     const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
     const newMapCreated: boolean = Boolean(fileName && fileName.textContent === this.t("features.newPolygon"));
     if (fileName && newMapCreated) fileName.textContent = this.t("upload.newMap");
-
-    if (this.polygonActionsMenu) {
-      const h2: HTMLElement | null = this.polygonActionsMenu.querySelector("h2");
-      const hint: HTMLElement | null = this.polygonActionsMenu.querySelector(".map-action-hint");
-      if (h2) h2.textContent = this.t("map.actions.title");
-      if (hint) hint.textContent = this.t("map.drawHint");
-    }
-
-    if (this.finishDrawingButton) this.finishDrawingButton.textContent = this.t("map.finishDrawing");
-    if (this.cancelDrawingButton) this.cancelDrawingButton.textContent = this.t("map.cancelDrawing");
 
     this.updateModeControls();
     if (this.sourceData) this.renderFeatureList();
@@ -1321,7 +1300,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.editing = false;
       this.moving = false;
       this.selectedFeatureIndex = null;
-      this.setActionsMenuOpen(true);
 
       const fileName = this.elementRef.nativeElement.querySelector("#file-name");
       const crsLabel = this.elementRef.nativeElement.querySelector("#crs-label");

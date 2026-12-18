@@ -98,16 +98,10 @@
     "centerPolygon": "Center polygons",
     "drawPolygon": "Draw polygon",
     "deletePolygon": "Delete selected polygon",
-    "actions": {
-      "open": "Open polygon actions",
-      "close": "Close polygon actions",
-      "title": "Polygon actions"
-    },
     "editEnable": "Enable editing",
     "editDisable": "Disable editing",
     "moveEnable": "Enable polygon movement",
     "moveDisable": "Disable polygon movement",
-    "drawHint": "Add at least three points, then click the first point to close the polygon.",
     "finishDrawing": "Finish drawing",
     "cancelDrawing": "Cancel drawing",
     "hintDrawing": "Click the map to draw a new polygon.",

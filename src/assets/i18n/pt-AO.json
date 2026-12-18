@@ -98,16 +98,10 @@
     "centerPolygon": "Centrar polígonos",
     "drawPolygon": "Desenhar polígono",
     "deletePolygon": "Eliminar polígono seleccionado",
-    "actions": {
-      "open": "Abrir acções do polígono",
-      "close": "Fechar acções do polígono",
-      "title": "Acções do polígono"
-    },
     "editEnable": "Activar edição",
     "editDisable": "Desactivar edição",
     "moveEnable": "Activar movimento do polígono",
     "moveDisable": "Desactivar movimento do polígono",
-    "drawHint": "Adicione pelo menos três pontos e clique no primeiro para fechar.",
     "finishDrawing": "Concluir desenho",
     "cancelDrawing": "Cancelar desenho",
     "hintDrawing": "Clique no mapa para desenhar o novo polígono.",
