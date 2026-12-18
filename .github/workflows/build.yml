@@ -61,20 +61,28 @@ jobs:
 
   build:
     needs: validate
+    permissions:
+      contents: write
+      # actions: write é exigido pelo actions/upload-artifact para criar o
+      # workflow artifact que alimentará a signing request do SignPath.
+      actions: write
     strategy:
       matrix:
         include:
           - os: macos-latest
             commands: npm run dist:mac
-            packages: "release/*.dmg"
+            packages: "release/*.dmg release/SHA256SUMS.txt"
+            checksum: true
           - os: windows-latest
             commands: |
               npm run dist:win:x64
               npm run dist:win:arm64
             packages: "release/*.exe"
+            sign: true
           - os: ubuntu-latest
             commands: npm run dist:linux
-            packages: "release/*.AppImage release/*.deb"
+            packages: "release/*.AppImage release/*.deb release/SHA256SUMS.txt"
+            checksum: true
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -87,7 +95,97 @@ jobs:
           cache: npm
       - run: npm ci
       - run: ${{ matrix.commands }}
+      # Verifica se a assinatura SignPath está configurada (secret SIGNPATH_API_TOKEN).
+      # Sem o token, o Windows publica os exes não assinados (comportamento anterior).
+      - name: Resolve signing config
+        if: matrix.sign
+        shell: bash
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if [ -n "$SIGNPATH_API_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "SignPath não configurado: publicando instaladores não assinados." >&2
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+        id: signing
+      # --- Assinatura Windows via SignPath Foundation --------------------------
+      # Fluxo: upload do .exe como workflow artifact -> action do SignPath submete
+      # o signing request -> action baixa o .exe assinado em release/signed.
+      - name: Upload unsigned exe (x64)
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        id: upload-unsigned-win-x64
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-win-x64
+          path: release/*x64.exe
+      - name: Sign exe (x64) via SignPath
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-win-x64.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: 'release/signed'
+      - name: Upload signed exe (x64) to release
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          shopt -s nullglob
+          gh release upload "$TAG" release/signed/*x64.exe --clobber
+      - name: Upload unsigned exe (arm64)
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        id: upload-unsigned-win-arm64
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-win-arm64
+          path: release/*arm64.exe
+      - name: Sign exe (arm64) via SignPath
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORG_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned-win-arm64.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: 'release/signed'
+      - name: Upload signed exe (arm64) to release
+        if: matrix.sign && steps.signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          shopt -s nullglob
+          gh release upload "$TAG" release/signed/*arm64.exe --clobber
+      # --- Checksums SHA256 (Linux/macOS) --------------------------------------
+      - name: Generate SHA256 checksums
+        if: matrix.checksum
+        shell: bash
+        run: |
+          cd release
+          shopt -s nullglob
+          for f in *.AppImage *.deb *.dmg; do
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$f"
+            else
+              shasum -a 256 "$f"
+            fi
+          done > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      # --- Upload dos assets ----------------------------------------------------
+      # No Windows assinado, os exes já foram enviados acima; evita upload duplicado.
       - name: Upload assets to release
+        if: ${{ !(matrix.sign && steps.signing.outputs.enabled == 'true') }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -2,6 +2,7 @@
   "name": "geojson-map-editor",
   "version": "2.2.1",
   "private": true,
+  "license": "MIT",
   "author": {
     "name": "Bruno Serrão",
     "email": "brunosserrao@gmail.com"
