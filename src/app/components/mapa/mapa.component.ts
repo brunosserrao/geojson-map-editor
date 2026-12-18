@@ -41,7 +41,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private drawingCoordinates: number[][] = [];
   private drawingCursor: L.LatLng | null = null;
   private selectedFeatureIndex: number | null = null;
-  private areaUnit = "m2";
   private actionsMenuOpen = false;
   private readonly generatedFeatures = new WeakSet<object>();
 
@@ -297,7 +296,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
 
     const fileInput: HTMLInputElement | null = root.querySelector<HTMLInputElement>("#file-input");
     const exportButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>("#export-button");
-    const areaUnitSelect: HTMLSelectElement | null = root.querySelector<HTMLSelectElement>("#area-unit-select");
 
     if (fileInput) {
       fileInput.addEventListener("change", (event: Event) => {
@@ -350,12 +348,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       exportButton.addEventListener("click", () => this.exportGeoJson());
     }
 
-    if (areaUnitSelect) {
-      areaUnitSelect.addEventListener("change", (event: Event) => {
-        this.areaUnit = (event.target as HTMLSelectElement).value;
-        this.updateAreaDisplay();
-      });
-    }
   }
 
   private setActionsMenuOpen(open: boolean): void {
@@ -642,11 +634,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.editing = false;
       this.moving = false;
       this.selectedFeatureIndex = null;
-      this.areaUnit = "m2"; // Reset to default unit when loading new file
-      const areaUnitSelect: HTMLSelectElement | null = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
-      if (areaUnitSelect) {
-        areaUnitSelect.value = "m2";
-      }
       this.setActionsMenuOpen(true);
 
       const fileName: HTMLElement | null = this.elementRef.nativeElement.querySelector("#file-name");
@@ -1170,8 +1157,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   private updateAreaDisplay(): void {
-    const areaValue: HTMLElement | null = this.elementRef.nativeElement.querySelector("#area-value");
-    const areaUnitSelect: HTMLSelectElement | null = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
+    const areaValue: HTMLElement | null = this.elementRef.nativeElement.querySelector("#map-area");
     if (!this.sourceData || !areaValue) return;
 
     const polygonFeatures: GeoJsonData["features"] = this.sourceData.features.filter((feature: GeoJsonData["features"][number]) =>
@@ -1197,29 +1183,15 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       }
     });
 
-    // Auto-switch to hectares if area is greater than 10,000 m² and user hasn't manually selected a unit
-    if (totalAreaM2 > 10000 && this.areaUnit === "m2") {
-      this.areaUnit = "ha";
-      if (areaUnitSelect) {
-        areaUnitSelect.value = "ha";
-      }
-    }
-
-    let displayValue: string;
-    if (this.areaUnit === "ha") {
-      const hectares: number = totalAreaM2 / 10000;
-      displayValue = `${hectares.toLocaleString(undefined, {
+    const formatArea: (value: number) => string = (value: number) =>
+      value.toLocaleString(undefined, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
-      })} ha`;
-    } else {
-      displayValue = `${totalAreaM2.toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      })} m²`;
-    }
+      });
 
-    areaValue.textContent = displayValue;
+    const m2Value: string = formatArea(totalAreaM2);
+    const haValue: string = formatArea(totalAreaM2 / 10000);
+    areaValue.textContent = `${this.t("area.totalArea")}: ${m2Value} m² · ${haValue} ha`;
   }
 
   private async exportGeoJson(): Promise<void> {
@@ -1349,11 +1321,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.editing = false;
       this.moving = false;
       this.selectedFeatureIndex = null;
-      this.areaUnit = "m2";
-      const areaUnitSelect = this.elementRef.nativeElement.querySelector("#area-unit-select") as HTMLSelectElement;
-      if (areaUnitSelect) {
-        areaUnitSelect.value = "m2";
-      }
       this.setActionsMenuOpen(true);
 
       const fileName = this.elementRef.nativeElement.querySelector("#file-name");

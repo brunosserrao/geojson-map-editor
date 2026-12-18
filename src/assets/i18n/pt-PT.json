@@ -51,12 +51,8 @@
     }
   },
   "area": {
-    "title": "Dimensão do polígono",
-    "description": "Área total de todos os polígonos no ficheiro.",
     "totalArea": "Área total",
-    "waiting": "A aguardar polígonos",
-    "unit": "Unidade",
-    "hectare": "hectares"
+    "waiting": "A aguardar polígonos"
   },
   "history": {
     "title": "Ficheiros recentes",

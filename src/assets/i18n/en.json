@@ -51,12 +51,8 @@
     }
   },
   "area": {
-    "title": "Polygon dimensions",
-    "description": "Total area of all polygons in the file.",
     "totalArea": "Total area",
-    "waiting": "Waiting for polygons",
-    "unit": "Unit",
-    "hectare": "hectares"
+    "waiting": "Waiting for polygons"
   },
   "history": {
     "title": "Recent files",

@@ -170,8 +170,7 @@ p {
 
 .upload-card,
 .edit-card,
-.details-card,
-.area-card {
+.details-card {
   padding: 19px 0;
   border-top: 1px solid $color-border;
 }
@@ -404,74 +403,6 @@ p {
 }
 
 // ===================================
-// Area Section
-// ===================================
-.area-card .section-heading {
-  margin-bottom: $spacing-md;
-}
-
-.area-display {
-  display: grid;
-  gap: $spacing-md;
-}
-
-.area-row {
-  @include flex-center;
-  gap: 10px;
-  padding: $spacing-md;
-  background: $color-gray-light;
-  border-radius: $radius-md;
-}
-
-.area-icon {
-  flex: 0 0 auto;
-  @include flex-center;
-  width: 24px;
-  height: 24px;
-  color: $color-primary;
-  font-size: 16px;
-  background: $color-green-lighter;
-  border-radius: 6px;
-}
-
-.area-content {
-  flex: 1;
-  min-width: 0;
-
-  strong {
-    display: block;
-    overflow: hidden;
-    margin-top: 2px;
-    font-size: 13px;
-    font-weight: 600;
-    @include text-ellipsis;
-  }
-}
-
-.area-unit-selector {
-  @include flex-center;
-  gap: $spacing-sm;
-}
-
-.area-unit-label {
-  color: $color-muted;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.area-unit-select {
-  flex: 1;
-  padding: 6px 10px;
-  color: $color-text;
-  font-size: 11px;
-  background: $color-white;
-  border: 1px solid $color-border;
-  border-radius: 6px;
-  cursor: pointer;
-  @include focus-visible;
-}
-
-// ===================================
 // Sidebar Footer
 // ===================================
 .sidebar-footer {
@@ -547,6 +478,11 @@ p {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.1em;
+}
+
+.map-toolbar .map-area {
+  color: #45554b;
+  font-weight: 600;
 }
 
 .live-dot {
