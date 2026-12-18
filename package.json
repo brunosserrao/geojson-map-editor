@@ -62,7 +62,7 @@
     "typescript": "~5.9.3"
   },
   "build": {
-    "appId": "com.geojsonmapeditor.app",
+    "appId": "com.brunoserrao.geojson-map-editor",
     "productName": "GeoJSON Editor",
     "files": [
       "build/icons/png/512x512.png",

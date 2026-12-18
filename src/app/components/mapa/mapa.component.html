@@ -8,36 +8,10 @@
         <p class="eyebrow">{{ "app.eyebrow" | transloco }}</p>
         <h1>{{ "app.title" | transloco }}</h1>
       </div>
-      <div class="language-picker" (click)="$event.stopPropagation()">
-        <button
-          id="language-picker-trigger"
-          class="language-picker-trigger"
-          type="button"
-          [attr.aria-label]="'language.select' | transloco"
-          [attr.aria-expanded]="languageMenuOpen"
-          (click)="toggleLanguageMenu()"
-          (keydown.escape)="closeLanguageMenu()"
-        >
-          <span [class]="'fi fi-' + activeFlag" aria-hidden="true"></span>
-          <span class="language-picker-current">{{ currentLanguageLabel }}</span>
-          <span class="language-picker-caret" aria-hidden="true"></span>
-        </button>
-        @if (languageMenuOpen) {
-          <div class="language-options">
-            @for (language of languageOptions; track language.code) {
-              <button
-                class="language-option"
-                [class.is-active]="currentLanguage === language.code"
-                [attr.aria-pressed]="currentLanguage === language.code"
-                type="button"
-                (click)="changeLanguage(language.code)"
-              >
-                {{ language.label }}
-              </button>
-            }
-          </div>
-        }
-      </div>
+      <app-traducao
+        (translationsReady)="onTranslationsReady()"
+        (languageChange)="onLanguageChange($event)"
+      />
     </header>
 
     <section class="intro">
@@ -123,32 +97,6 @@
       </div>
     </section>
 
-    <section class="area-card" aria-labelledby="area-title">
-      <div class="section-heading">
-        <span class="step-number">04</span>
-        <div>
-          <h2 id="area-title">{{ "area.title" | transloco }}</h2>
-          <p>{{ "area.description" | transloco }}</p>
-        </div>
-      </div>
-      <div class="area-display">
-        <div class="area-row">
-          <span class="area-icon" aria-hidden="true">◱</span>
-          <div class="area-content">
-            <span class="meta-label">{{ "area.totalArea" | transloco }}</span>
-            <strong id="area-value">{{ "area.waiting" | transloco }}</strong>
-          </div>
-        </div>
-        <div class="area-unit-selector">
-          <label for="area-unit-select" class="area-unit-label">{{ "area.unit" | transloco }}</label>
-          <select id="area-unit-select" class="area-unit-select">
-            <option value="m2">m²</option>
-            <option value="ha">{{ "area.hectare" | transloco }}</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
     <div class="sidebar-footer">
       <p id="status-message" role="status" aria-live="polite">{{ "status.initial" | transloco }}</p>
       <button id="export-button" class="export-button" type="button" disabled>
@@ -168,6 +116,7 @@
         <span>{{ "map.title" | transloco }}</span>
       </div>
       <p id="map-hint">{{ "map.hintInitial" | transloco }}</p>
+      <p id="map-area" class="map-area">{{ "area.waiting" | transloco }}</p>
     </div>
     <div id="map" role="application" [attr.aria-label]="'map.interactiveLabel' | transloco"></div>
   </section>
