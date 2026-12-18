@@ -57,6 +57,10 @@ jobs:
     if: needs.release.outputs.tag != ''
     permissions:
       contents: write
+      # Um workflow reutilizável nunca pode pedir mais permissões que o job
+      # chamador concede; build.yml precisa de actions: write para o
+      # upload-artifact que alimenta a signing request do SignPath.
+      actions: write
     uses: ./.github/workflows/build.yml
     with:
       tag: ${{ needs.release.outputs.tag }}
