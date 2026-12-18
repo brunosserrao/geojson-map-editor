@@ -1,0 +1,158 @@
+// ===================================
+// Variables (subset used by the language picker)
+// ===================================
+$color-primary: #237b55;
+$color-primary-dark: #1c6245;
+$color-border: #e6ebe7;
+$color-white: #fff;
+$color-green-light: #edf5ef;
+
+// Spacing
+$spacing-xs: 4px;
+
+// Border radius
+$radius-sm: 5px;
+$radius-md: 8px;
+
+// Shadows
+$shadow-lg: 0 8px 24px rgba(35, 54, 43, 0.16);
+
+// ===================================
+// Mixins
+// ===================================
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin focus-visible {
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+// ===================================
+// Host
+// ===================================
+:host {
+  display: contents;
+}
+
+// ===================================
+// Language Picker
+// ===================================
+.language-picker {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-left: auto;
+}
+
+.language-picker-trigger {
+  @include flex-center;
+  gap: $spacing-xs;
+  max-width: 180px;
+  padding: $spacing-xs 6px;
+  color: #34443a;
+  font-size: 10px;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  cursor: pointer;
+  @include focus-visible;
+}
+
+.language-picker-current {
+  @include text-ellipsis;
+}
+
+.language-picker-caret {
+  width: 6px;
+  height: 6px;
+  margin: -3px 1px 0 2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.language-picker .fi {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  border-radius: 2px;
+
+  // Flag icons
+  &-us {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/us.svg");
+  }
+
+  &-br {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/br.svg");
+  }
+
+  &-pt {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/pt.svg");
+  }
+
+  &-ao {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/ao.svg");
+  }
+
+  &-fr {
+    background-image: url("../../../../node_modules/flag-icons/flags/4x3/fr.svg");
+  }
+}
+
+.language-options {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(230px, calc(100vw - 24px));
+  padding: $spacing-xs;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+}
+
+.language-option {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  color: #34443a;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: $radius-sm;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    background: $color-green-light;
+  }
+
+  &.is-active {
+    color: $color-primary-dark;
+    font-weight: 700;
+  }
+}

@@ -8,36 +8,10 @@
         <p class="eyebrow">{{ "app.eyebrow" | transloco }}</p>
         <h1>{{ "app.title" | transloco }}</h1>
       </div>
-      <div class="language-picker" (click)="$event.stopPropagation()">
-        <button
-          id="language-picker-trigger"
-          class="language-picker-trigger"
-          type="button"
-          [attr.aria-label]="'language.select' | transloco"
-          [attr.aria-expanded]="languageMenuOpen"
-          (click)="toggleLanguageMenu()"
-          (keydown.escape)="closeLanguageMenu()"
-        >
-          <span [class]="'fi fi-' + activeFlag" aria-hidden="true"></span>
-          <span class="language-picker-current">{{ currentLanguageLabel }}</span>
-          <span class="language-picker-caret" aria-hidden="true"></span>
-        </button>
-        @if (languageMenuOpen) {
-          <div class="language-options">
-            @for (language of languageOptions; track language.code) {
-              <button
-                class="language-option"
-                [class.is-active]="currentLanguage === language.code"
-                [attr.aria-pressed]="currentLanguage === language.code"
-                type="button"
-                (click)="changeLanguage(language.code)"
-              >
-                {{ language.label }}
-              </button>
-            }
-          </div>
-        }
-      </div>
+      <app-traducao
+        (translationsReady)="onTranslationsReady()"
+        (languageChange)="onLanguageChange($event)"
+      />
     </header>
 
     <section class="intro">

@@ -3,59 +3,29 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   OnDestroy,
   ViewEncapsulation
 } from "@angular/core";
 import { DatePipe, JsonPipe } from "@angular/common";
-import { Meta, Title } from "@angular/platform-browser";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
-import { Subscription } from "rxjs";
 import * as L from "leaflet";
 import proj4 from "proj4";
 import { GeoJsonData, StoredMap, Language, TranslationParameters, TranslationBridgeWindow } from "../../interfaces";
 import { IndexedDbService } from "../../services";
-
-const languageFlags: Record<Language, string> = {
-  en: "us",
-  "pt-AO": "ao",
-  "pt-BR": "br",
-  "pt-PT": "pt",
-  fr: "fr"
-};
-
-const supportedLanguages: Language[] = ["en", "pt-AO", "pt-BR", "pt-PT", "fr"];
-const languageLabels: Record<Language, string> = {
-  en: "English",
-  "pt-AO": "Português (Angola)",
-  "pt-BR": "Português (Brasil)",
-  "pt-PT": "Português (Portugal)",
-  fr: "Français"
-};
+import { TraducaoComponent } from "../traducao/traducao.component";
 
 const WGS84 = "EPSG:4326";
 
 @Component({
   selector: "app-mapa",
   standalone: true,
-  imports: [TranslocoPipe, DatePipe],
+  imports: [TranslocoPipe, DatePipe, TraducaoComponent],
   templateUrl: "./mapa.component.html",
   styleUrl: "./mapa.component.scss",
   encapsulation: ViewEncapsulation.None
 })
 export class MapaComponent implements AfterViewInit, OnDestroy {
-  currentLanguage: Language = "en";
-  activeFlag = languageFlags.en;
   appLoadFailed = false;
-  languageMenuOpen = false;
-  readonly languageOptions = supportedLanguages.map((code) => ({
-    code,
-    label: languageLabels[code]
-  }));
-
-  get currentLanguageLabel(): string {
-    return languageLabels[this.currentLanguage];
-  }
 
   // Map editor state
   private map: L.Map | null = null;
@@ -92,40 +62,15 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   private finishDrawingButton: HTMLButtonElement | null = null;
   private cancelDrawingButton: HTMLButtonElement | null = null;
 
-  private readonly subscriptions = new Subscription();
   private viewReady = false;
   private translationsReady = false;
 
   constructor(
     private readonly elementRef: ElementRef<HTMLElement>,
     private readonly translocoService: TranslocoService,
-    private readonly title: Title,
-    private readonly meta: Meta,
     private readonly indexedDbService: IndexedDbService,
     private readonly changeDetectorRef: ChangeDetectorRef
-  ) {
-    this.currentLanguage = this.getPreferredLanguage();
-    this.activeFlag = languageFlags[this.currentLanguage];
-    (window as TranslationBridgeWindow).geojsonTranslate = (key: string, parameters?: TranslationParameters) =>
-      String(this.translocoService.translate(key, parameters));
-
-    this.subscriptions.add(
-      this.translocoService.langChanges$.subscribe((language: string) => {
-        if (this.translationsReady) this.applyActiveLanguage(language);
-      })
-    );
-
-    const initialLanguage: Language = this.currentLanguage;
-    this.subscriptions.add(
-      this.translocoService.load(initialLanguage).subscribe(() => {
-        if (this.currentLanguage !== initialLanguage) return;
-        this.translocoService.setActiveLang(initialLanguage);
-        this.applyActiveLanguage(initialLanguage);
-        this.translationsReady = true;
-        this.initializeMapWhenReady();
-      })
-    );
-  }
+  ) {}
 
   async ngAfterViewInit(): Promise<void> {
     this.viewReady = true;
@@ -133,9 +78,7 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
     this.destroyMap();
-    delete (window as TranslationBridgeWindow).geojsonTranslate;
   }
 
   async ngOnInit(): Promise<void> {
@@ -143,73 +86,13 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
     await this.loadRecentMaps();
   }
 
-  toggleLanguageMenu(): void {
-    this.languageMenuOpen = !this.languageMenuOpen;
+  onTranslationsReady(): void {
+    this.translationsReady = true;
+    this.initializeMapWhenReady();
   }
 
-  closeLanguageMenu(): void {
-    this.languageMenuOpen = false;
-    this.elementRef.nativeElement
-      .querySelector<HTMLButtonElement>(".language-picker-trigger")
-      ?.focus();
-  }
-
-  @HostListener("document:click")
-  closeLanguageMenuOnOutsideClick(): void {
-    this.languageMenuOpen = false;
-  }
-
-  changeLanguage(language: Language): void {
-    this.currentLanguage = language;
-    this.activeFlag = languageFlags[language];
-    this.closeLanguageMenu();
-    localStorage.setItem("geojson-map-editor:language", language);
-    this.subscriptions.add(
-      this.translocoService.load(language).subscribe(() => {
-        this.translocoService.setActiveLang(language);
-      })
-    );
-  }
-
-  private getPreferredLanguage(): Language {
-    const savedLanguage: string | null = localStorage.getItem("geojson-map-editor:language");
-    if (savedLanguage && supportedLanguages.includes(savedLanguage as Language)) {
-      return savedLanguage as Language;
-    }
-
-    for (const locale of navigator.languages.length
-      ? navigator.languages
-      : [navigator.language]) {
-      const normalized: string = locale.toLowerCase();
-      if (normalized.startsWith("pt-pt")) return "pt-PT";
-      if (normalized.startsWith("pt-ao")) return "pt-AO";
-      if (normalized.startsWith("pt")) return "pt-BR";
-      if (normalized.startsWith("fr")) return "fr";
-      if (normalized.startsWith("en")) return "en";
-    }
-    return "en";
-  }
-
-  private toSupportedLanguage(language: string): Language {
-    return supportedLanguages.includes(language as Language)
-      ? language as Language
-      : "en";
-  }
-
-  private applyActiveLanguage(language: string): void {
-    const activeLanguage: Language = this.toSupportedLanguage(language);
-    this.currentLanguage = activeLanguage;
-    this.activeFlag = languageFlags[activeLanguage];
-    document.documentElement.lang = activeLanguage;
-    this.title.setTitle(this.translocoService.translate<string>("app.title"));
-    this.meta.updateTag({
-      name: "description",
-      content: this.translocoService.translate<string>("app.description")
-    });
-    window.setTimeout(
-      () => window.dispatchEvent(new Event("geojson-language-changed")),
-      0
-    );
+  onLanguageChange(_language: Language): void {
+    this.refreshLocalizedMapUi();
   }
 
   private initializeMapWhenReady(): void {
@@ -280,7 +163,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
       this.editLayer = null;
       this.drawingPreview = null;
     }
-    window.removeEventListener("geojson-language-changed", this.refreshLocalizedMapUi.bind(this));
   }
 
   private setupControls(root: HTMLElement): void {
@@ -474,8 +356,6 @@ export class MapaComponent implements AfterViewInit, OnDestroy {
         this.updateAreaDisplay();
       });
     }
-
-    window.addEventListener("geojson-language-changed", () => this.refreshLocalizedMapUi());
   }
 
   private setActionsMenuOpen(open: boolean): void {
